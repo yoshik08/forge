@@ -2,15 +2,18 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import { getEx } from '../engine/catalog';
 import { addDays, pretty, weekday } from '../engine/dates';
+import { levelFor } from '../engine/progress';
+import { rankName } from '../engine/ranks';
 import { blockIndex, nextSession, perBlock, weekInBlock } from '../engine/plan';
 import { estimateMinutes, itemDone, questDone, setsDone, setsPlanned, tonnage, upcoming, warmup } from '../engine/session';
 import type { Item, Session, SetLog } from '../engine/types';
 import { buzz, chime } from '../lib/feedback';
 import { kgText, useToday } from '../lib/hooks';
-import { todayState, useForge } from '../store/store';
+import { todayState, totalXp, useForge } from '../store/store';
 import { ExerciseSheet, muscleLine } from '../ui/ExerciseSheet';
 import { Icon } from '../ui/icons';
 import { Bar, Panel, Sheet, Stepper, cx } from '../ui/kit';
+import { PenaltyQuest } from '../ui/Penalty';
 import { SwapSheet } from '../ui/SwapSheet';
 
 const setText = (s: SetLog) => { const e = getEx(s.ex); return s.kg > 0 ? `${kgText(s.kg)}×${s.reps}` : `${s.reps}${e.sec ? 's' : ''}`; };
@@ -176,25 +179,47 @@ function NextUp() {
   );
 }
 
+/** Level, XP and streak in one quiet line. */
+function Status() {
+  const lv = levelFor(useForge(totalXp)), streak = useForge((s) => s.streak?.count ?? 0);
+  return (
+    <a href="#/hunter" className="mb-5 flex min-h-11 items-center gap-3 border-b border-hair text-sm" aria-label={`Level ${lv.level}, ${rankName(lv.rank)}, streak ${streak}`}>
+      <span className={cx('font-display font-bold', lv.rank >= 5 ? 'text-violet-lit' : 'text-cyan')}>Lv {lv.level}</span>
+      <span className="text-dim">{rankName(lv.rank)}</span>
+      <span className="flex-1"><Bar value={lv.into} max={lv.need} color={lv.rank >= 5 ? 'var(--color-violet)' : undefined} label="XP to next level" height={3} /></span>
+      <span className={cx('flex items-center gap-1 font-semibold', streak ? 'text-ink' : 'text-dim')}><Icon name="flame" size={17} className={streak ? 'text-crimson' : ''} /><span className="num">{streak}</span></span>
+    </a>
+  );
+}
+
 export function QuestPage() {
   const s = useForge(), day = useToday();
   const openToday = s.openToday;
   useEffect(() => { openToday(); }, [day, openToday]);
-  const state = todayState(s, day);
+  const state = todayState(s, day), scene = s.active?.id ?? state;
+  useEffect(() => { scrollTo(0, 0); }, [scene]);
   const note = s.v4Note && <p className="sys sys-quiet mb-6 flex items-center justify-between gap-3 p-2 pl-4 text-sm">{s.v4Note}<button type="button" className="btn btn-bare px-3" aria-label="Dismiss" onClick={() => useForge.setState({ v4Note: null })}><Icon name="close" size={16} /></button></p>;
-  if (s.active) return <>{note}<ActiveQuest key={s.active.id} session={s.active} /></>;
+  const head = <><Status />{note}<PenaltyQuest /></>;
+  if (s.active) return <>{head}<ActiveQuest key={s.active.id} session={s.active} /></>;
   const last = [...s.history].reverse().find((h) => h.kind === 'quest' && h.date === day);
   const sets = last?.items.flatMap((i) => i.sets) ?? [];
   const mins = last?.startedAt && last.finishedAt ? Math.max(1, Math.round((last.finishedAt - last.startedAt) / 60000)) : 0;
   return (
     <div className="mx-auto max-w-xl">
-      {note}
+      {head}
       {state === 'cleared' && last ? (
         <Panel title="Quest cleared">
           <h1 className="text-4xl font-semibold">{last.name}</h1>
           <dl className="mt-5 grid grid-cols-3 gap-3">
             {([[String(sets.length), 'sets'], [Math.round(tonnage(sets)).toLocaleString(), 'kg moved'], [String(mins), 'minutes']] as const).map(([v, k]) => <div key={k}><dd className="num text-3xl font-semibold text-cyan">{v}</dd><dt className="text-sm text-dim">{k}</dt></div>)}
           </dl>
+          {last.xp && (
+            <dl className="mt-5 border-t border-hair pt-4 text-sm">
+              {([['Sets', last.xp.sets], ['Weight moved', last.xp.tonnage], ['Quest', last.xp.quest], ['Records', last.xp.pr], ['Streak', last.xp.streak]] as const).filter(([, v]) => v > 0).map(([k, v]) => <div key={k} className="flex justify-between py-0.5"><dt className="text-dim">{k}</dt><dd className="num">+{v}</dd></div>)}
+              <div className="mt-1 flex items-baseline justify-between border-t border-hair pt-2"><dt className="font-semibold">XP earned</dt><dd className="num text-2xl font-semibold text-cyan">+{last.xp.total}</dd></div>
+            </dl>
+          )}
+          {!!last.prs?.length && <ul className="mt-4 space-y-1 border-l-2 border-crimson pl-3 text-sm">{last.prs.map((p) => <li key={p.ex}><span className="font-semibold text-crimson-lit">{getEx(p.ex).name}</span> {p.text}</li>)}</ul>}
           <p className="mt-5 text-dim">Recover well. Muscles you trained today need about two days.</p>
         </Panel>
       ) : (

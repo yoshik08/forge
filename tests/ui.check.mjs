@@ -75,9 +75,18 @@ async function journey(size) {
     await page.waitForTimeout(60);
   }
   await button(page, 'Clear quest').click();
+  await page.getByText('[SYSTEM NOTIFICATION:').waitFor();
+  await page.waitForTimeout(700);
+  await shot(page, `${size}-5-levelup`);
+  await button(page, 'Continue').click();
   await page.getByText('Quest cleared').waitFor();
+  await page.getByText('XP earned').waitFor();
   await shot(page, `${size}-5-cleared`);
   await fits(page, `${size} cleared`);
+  await page.getByRole('link', { name: 'Gates' }).click();
+  await page.getByText('Full Clear').waitFor();
+  await shot(page, `${size}-6-gates`);
+  await fits(page, `${size} Gates`);
   await page.getByRole('link', { name: 'System' }).click();
   await page.getByRole('radio', { name: 'Always' }).click(); // software rendering here is slow enough to trigger the 2D fallback
   await shot(page, `${size}-6-system`);
@@ -117,7 +126,33 @@ async function noWebGL() {
   await ctx.close();
 }
 
-await Promise.all([noWebGL(), journey('phone'), journey('desktop'), oldJournal()]);
+// A missed day offers a Penalty Quest, and ten minutes later the streak is safe. Time is simulated.
+async function penalty() {
+  const { ctx, page } = await open('phone');
+  await page.clock.install({ time: new Date('2027-01-04T10:00:00') });
+  await page.reload();
+  await onboard(page, ['Recomp', '3 days', 'Full Gym', 'Beginner']);
+  await page.getByRole('button', { name: 'Set 1 done' }).click();
+  await button(page, 'End early').click();
+  await button(page, 'End quest').click();
+  await page.clock.runFor(1500);
+  if (await button(page, 'Continue').isVisible()) await button(page, 'Continue').click();
+  await page.clock.setSystemTime(new Date('2027-01-08T10:00:00'));
+  await page.clock.runFor(31_000);
+  await page.getByRole('heading', { name: 'Save your 1-quest streak' }).waitFor();
+  if (out) { await page.clock.runFor(600); await page.screenshot({ path: `${out}/phone-10-penalty.png` }); }
+  await button(page, 'Accept').click();
+  await page.clock.runFor(20_000);
+  await page.getByText('Go', { exact: true }).waitFor();
+  await page.clock.runFor(585_000);
+  await button(page, 'Keep my streak').click();
+  await page.clock.runFor(1500);
+  await page.getByRole('link', { name: /streak 1/ }).waitFor();
+  assert.equal(await page.getByText('Penalty Quest').count(), 0);
+  await ctx.close();
+}
+
+await Promise.all([penalty(), noWebGL(), journey('phone'), journey('desktop'), oldJournal()]);
 await browser.close();
 site.close();
 if (problems.length) { console.error([...new Set(problems)].join('\n')); process.exit(1); }

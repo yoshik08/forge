@@ -5,8 +5,12 @@ import { today, weekday } from '../engine/dates';
 import { readV4, type V4Result } from '../engine/importV4';
 import { nextTarget, type Context } from '../engine/overload';
 import { createPlan, withCurrentBlock } from '../engine/plan';
+import { AURAS, clearGates, refreshGates, type AuraId, type Gate, type GateContext } from '../engine/gates';
+import { extendStreak, levelFor, newStreak, pastSets, repairStreak, sessionPrs, sessionXp, setPr, settleStreak, type Streak } from '../engine/progress';
+import { DEFAULT_BODY_KG, muscleScores, rankName } from '../engine/ranks';
 import { createQuest, setsDone, swapItem } from '../engine/session';
-import type { BodyStats, Plan, Profile, Session } from '../engine/types';
+import { useNotices, type NoticeLine } from './notices';
+import { MUSCLES, MUSCLE_NAME, type BodyStats, type Plan, type Profile, type Session } from '../engine/types';
 import type { View3D } from '../lib/device';
 import { idbStorage, onOtherTab } from './storage';
 
@@ -21,6 +25,14 @@ export interface Data {
   rest: Rest | null;
   body: BodyStats;
   settings: Settings;
+  streak: Streak | null;
+  gates: Gate[];
+  auras: AuraId[];
+  aura: AuraId;
+  titles: string[];
+  title: string | null;
+  /** When the running Penalty Quest began. */
+  penaltyAt: number | null;
   /** The untouched v4 journal, kept so nothing from the old app is lost. */
   v4: unknown;
   v4Note: string | null;
@@ -36,6 +48,10 @@ export interface Actions {
   addSet: (item: number) => void;
   swap: (item: number, ex: string, forever: boolean) => void;
   finish: () => void;
+  startPenalty: () => void;
+  endPenalty: (done: boolean) => void;
+  skipPenalty: () => void;
+  wear: (w: { aura?: AuraId; title?: string | null }) => void;
   setRest: (r: Rest | null) => void;
   nudgeRest: (seconds: number) => void;
   setDays: (days: number[]) => void;
@@ -49,7 +65,8 @@ export type Store = Data & Actions;
 
 const blank = (): Data => ({
   profile: null, plan: null, active: null, history: [], rest: null, body: {},
-  settings: { sound: false, haptics: true, scanlines: true, view3d: 'auto', build: 'male' }, v4: null, v4Note: null,
+  settings: { sound: false, haptics: true, scanlines: true, view3d: 'auto', build: 'male' },
+  streak: null, gates: [], auras: ['ember'], aura: 'ember', titles: [], title: null, penaltyAt: null, v4: null, v4Note: null,
 });
 
 export const DATA_KEYS = Object.keys(blank()) as (keyof Data)[];
@@ -58,14 +75,63 @@ const seed = () => Math.random().toString(36).slice(2, 8);
 const ctx = (s: Data): Context => ({ level: s.profile?.level ?? 'beginner', body: s.body, today: today() });
 const byDate = (a: Session, b: Session) => (a.finishedAt ?? 0) - (b.finishedAt ?? 0);
 
-/** Moves a session into history and steps the plan queue forward. */
-function close(s: Data, session: Session, at: number): Partial<Data> {
-  if (!s.plan || !s.profile || setsDone(session) === 0) return { active: null, rest: null };
+const kgOf = (s: Data) => s.body.kg ?? DEFAULT_BODY_KG;
+export const totalXp = (s: Pick<Data, 'history' | 'gates'>): number =>
+  s.history.reduce((n, h) => n + (h.xp?.total ?? 0), 0) + s.gates.reduce((n, g) => n + (g.doneAt ? g.xp : 0), 0);
+
+export function gateContext(s: Data, day = today()): GateContext | null {
+  if (!s.plan || !s.profile) return null;
+  return { today: day, history: s.history, plan: s.plan, profile: s.profile, body: s.body, scores: muscleScores(s.history, day, s.body), proteinDays: [], hasDiet: false };
+}
+/** Opens, clears and rewards gates for the given state. */
+function gateStep(s: Data): { patch: Partial<Data>; cleared: Gate[] } {
+  const c = gateContext(s);
+  if (!c) return { patch: {}, cleared: [] };
+  const { gates, cleared } = clearGates(refreshGates(s.gates, c), c);
   return {
-    active: null, rest: null,
-    history: [...s.history, { ...session, finishedAt: at }].sort(byDate),
+    cleared,
+    patch: {
+      gates,
+      auras: [...new Set([...s.auras, ...cleared.flatMap((g) => (g.award?.aura ? [g.award.aura] : []))])],
+      titles: [...new Set([...s.titles, ...cleared.flatMap((g) => (g.award?.title ? [g.award.title] : []))])],
+    },
+  };
+}
+
+/** Everything that changed between two states, as one System Notification. */
+function announce(before: Data, after: Data, cleared: readonly Gate[], session?: Session): void {
+  const a = levelFor(totalXp(before)), b = levelFor(totalXp(after)), day = today();
+  const was = muscleScores(before.history, day, before.body), now = muscleScores(after.history, day, after.body);
+  const lines: NoticeLine[] = [];
+  const ups = MUSCLES.filter((m) => now[m].rank > was[m].rank).sort((x, y) => now[y].rank - now[x].rank);
+  for (const m of ups.slice(0, 4)) lines.push({ text: MUSCLE_NAME[m], value: rankName(now[m].rank) });
+  if (ups.length > 4) lines.push({ text: `and ${ups.length - 4} more muscles ranked up` });
+  for (const p of session?.prs?.slice(0, 3) ?? []) lines.push({ text: `PR: ${getEx(p.ex).name}`, value: p.text, tone: 'crimson' });
+  for (const g of cleared) lines.push({ text: `${g.title} cleared`, value: g.award?.aura && !before.auras.includes(g.award.aura) ? `${AURAS[g.award.aura].name} aura unlocked` : `+${g.xp} XP` });
+  const rankUp = b.rank > a.rank, levelUp = b.level > a.level, redGate = cleared.some((g) => g.kind === 'red');
+  if (!rankUp && !levelUp && !ups.length && !cleared.length && !session?.prs?.length) return;
+  useNotices.getState().show({
+    title: rankUp ? 'RANK UP' : levelUp ? 'LEVEL UP' : cleared.length ? 'GATE CLEARED' : ups.length ? 'MUSCLE RANK UP' : 'NEW RECORD',
+    tone: b.rank >= 5 && (rankUp || levelUp) ? 'violet' : redGate || (!levelUp && !ups.length && !cleared.length) ? 'crimson' : 'cyan',
+    big: rankUp ? rankName(b.rank) : levelUp ? `Level ${b.level}` : cleared.length ? cleared[0]!.title : ups.length ? rankName(now[ups[0]!].rank) : 'Personal best',
+    sub: rankUp ? `Level ${b.level}` : levelUp ? `From level ${a.level}` : undefined,
+    lines,
+  });
+}
+
+/** Moves a session into history, pays out XP, and steps the plan, streak and gates forward. */
+function close(s: Data, session: Session, at: number): { next: Data; cleared: Gate[]; session?: Session } {
+  if (!s.plan || !s.profile || setsDone(session) === 0) return { next: { ...s, active: null, rest: null }, cleared: [] };
+  const firstToday = !s.history.some((h) => h.kind === 'quest' && h.date === session.date);
+  const streak = extendStreak(settleStreak(s.streak ?? newStreak(s.plan.start), s.plan, s.history, session.date), firstToday);
+  const prs = sessionPrs(session, s.history, kgOf(s));
+  const closed: Session = { ...session, finishedAt: at, prs, xp: sessionXp(session, prs, streak.count - 1, kgOf(s)) };
+  const moved: Data = {
+    ...s, active: null, rest: null, streak, history: [...s.history, closed].sort(byDate),
     plan: withCurrentBlock({ ...s.plan, done: s.plan.done + 1 }, s.profile),
   };
+  const g = gateStep(moved);
+  return { next: { ...moved, ...g.patch }, cleared: g.cleared, session: closed };
 }
 
 export type TodayState = 'quest' | 'cleared' | 'rest';
@@ -84,7 +150,8 @@ export const useForge = create<Store>()(
         ...blank(),
         onboard: (profile) => {
           const plan = createPlan(profile, today(), seed(), get().plan?.banned ?? []);
-          set({ profile, plan, active: null, rest: null });
+          const old = get().streak;
+          set({ profile, plan, active: null, rest: null, streak: { ...newStreak(today()), count: old?.count ?? 0, best: old?.best ?? 0 } });
           get().openToday();
         },
         openToday: (force = false) => {
@@ -95,7 +162,17 @@ export const useForge = create<Store>()(
             if (s.active.date === day) return;
             const last = Math.max(0, ...s.active.items.flatMap((i) => i.sets.map((x) => x.at)));
             if (last && Date.now() - last < STALE_MS) return; // still training past midnight
-            set(close(s, s.active, last));
+            set(close(s, s.active, last).next);
+          }
+          {
+            const c = get();
+            if (c.plan) {
+              // Sessions logged before XP existed, or imported, are paid out once here.
+              const history = c.history.some((h) => !h.xp) ? c.history.map((h) => (h.xp ? h : { ...h, xp: sessionXp(h, [], 0, kgOf(c)) })) : c.history;
+              const streak = settleStreak(c.streak ?? newStreak(c.plan.start), c.plan, history, day);
+              const g = gateStep({ ...c, history, streak });
+              if (history !== c.history || streak !== c.streak || g.cleared.length || JSON.stringify(g.patch.gates) !== JSON.stringify(c.gates)) set({ history, streak, ...g.patch });
+            }
           }
           const now = get();
           if (!force && todayState(now, day) !== 'quest') return;
@@ -104,7 +181,10 @@ export const useForge = create<Store>()(
         logSet: (i, kg, reps) => {
           const s = get(), it = s.active?.items[i];
           if (!s.active || !it) return;
-          const at = Date.now(), e = getEx(it.ex);
+          const at = Date.now(), e = getEx(it.ex), todays = s.active.items.flatMap((x) => x.sets).filter((x) => x.ex === it.ex);
+          const past = pastSets(s.history, it.ex), pr = setPr({ ex: it.ex, kg, reps, at }, past, todays);
+          // One banner per lift per session, so a good day does not turn into a wall of pop-ups.
+          if (pr && !todays.some((x, n) => setPr(x, past, todays.slice(0, n)))) useNotices.getState().flash(pr);
           const items = s.active.items.map((x, n) => (n === i ? { ...x, sets: [...x.sets, { ex: x.ex, kg, reps, at }] } : x));
           const left = items.some((x) => x.sets.length < x.count);
           set({
@@ -131,7 +211,24 @@ export const useForge = create<Store>()(
             },
           } : now);
         },
-        finish: () => { const s = get(); if (s.active) set(close(s, s.active, Date.now())); },
+        finish: () => {
+          const s = get();
+          if (!s.active) return;
+          const { next, cleared, session } = close(s, s.active, Date.now());
+          set(next);
+          announce(s, next, cleared, session);
+        },
+        startPenalty: () => set({ penaltyAt: Date.now() }),
+        endPenalty: (done) => {
+          const s = get();
+          if (!done || !s.streak) { set({ penaltyAt: null }); return; }
+          const at = Date.now(), p: Session = { id: `penalty-${at}`, date: today(), name: 'Penalty Quest', n: -1, kind: 'penalty', items: [], startedAt: s.penaltyAt ?? at, finishedAt: at, prs: [] };
+          const next: Data = { ...s, penaltyAt: null, streak: repairStreak(s.streak), history: [...s.history, { ...p, xp: sessionXp(p, [], 0) }].sort(byDate) };
+          set(next);
+          announce(s, next, []);
+        },
+        skipPenalty: () => set((s) => (s.streak ? { penaltyAt: null, streak: { ...s.streak, pending: null, count: 0 } } : s)),
+        wear: (w) => set((s) => ({ aura: w.aura && s.auras.includes(w.aura) ? w.aura : s.aura, title: w.title === undefined ? s.title : w.title })),
         setRest: (rest) => set({ rest }),
         nudgeRest: (n) => set((s) => {
           if (!s.rest) return s;
@@ -143,7 +240,7 @@ export const useForge = create<Store>()(
         patchSettings: (p) => set((s) => ({ settings: { ...s.settings, ...p } })),
         importV4: (r) => {
           const s = get(), have = new Set(s.history.map((h) => h.id));
-          const fresh = r.sessions.filter((x) => !have.has(x.id));
+          const fresh = r.sessions.filter((x) => !have.has(x.id)).map((x) => ({ ...x, prs: [], xp: sessionXp(x, [], 0, s.body.kg ?? r.kg) }));
           const history = [...s.history, ...fresh].sort(byDate);
           const next: Partial<Data> = { history, v4: r.raw, body: { ...s.body, kg: s.body.kg ?? r.kg }, v4Note: null };
           // Nothing logged yet today: rebuild the targets from the imported numbers.

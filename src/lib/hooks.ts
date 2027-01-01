@@ -25,7 +25,7 @@ export function useToday(): string {
   return day;
 }
 
-const TABS = ['quest', 'hunter', 'system'] as const;
+const TABS = ['quest', 'hunter', 'gates', 'system'] as const;
 export type Tab = (typeof TABS)[number];
 const read = (): Tab => { const h = location.hash.slice(2) as Tab; return TABS.includes(h) ? h : 'quest'; };
 const subscribe = (fn: () => void) => { addEventListener('hashchange', fn); return () => removeEventListener('hashchange', fn); };

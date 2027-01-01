@@ -39,6 +39,7 @@ export function importText(text: string): string {
   try { j = JSON.parse(text); } catch { throw new Error('That file is not a FORGE backup.'); }
   if (isObj(j) && j.app === 'forge' && j.version === 5) {
     if (!validData(j.data)) throw new Error('This backup is damaged, so nothing was changed.');
+    // Older or hand-edited backups may lack newer fields; defaults fill the gaps.
     useForge.getState().replaceAll(j.data);
     return 'Backup restored.';
   }

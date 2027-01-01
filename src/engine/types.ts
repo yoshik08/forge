@@ -1,3 +1,5 @@
+import type { Pr, XpReport } from './progress';
+
 export const MUSCLES = [
   'chest', 'upperBack', 'midBack', 'lowerBack', 'frontDelts', 'sideDelts', 'rearDelts',
   'biceps', 'triceps', 'forearms', 'quads', 'hamstrings', 'glutes', 'calves', 'core',
@@ -87,6 +89,9 @@ export interface Session {
   items: Item[];
   startedAt?: number;
   finishedAt?: number;
+  /** Filled in when the session is closed. */
+  xp?: XpReport;
+  prs?: Pr[];
 }
 
 export interface BodyStats { kg?: number; cm?: number; age?: number; sex?: 'male' | 'female' }

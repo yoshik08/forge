@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react';
 import { getEx } from '../engine/catalog';
 import { pretty } from '../engine/dates';
 import { blockIndex, weeklyCredits, weeklyFloor, weekInBlock } from '../engine/plan';
-import { fatigueLoad, fatigueState, MUSCLE_RANK_AT, muscleScores, rankFor, rankName, RANKS, type Fatigue } from '../engine/ranks';
+import { HUNTER_RANK_AT, hunterStats, levelFor, newStreak, STAT_INFO, type Stats } from '../engine/progress';
+import { fatigueLoad, fatigueState, muscleScores, rankName, RANKS, type Fatigue } from '../engine/ranks';
 import { setsDone, tonnage } from '../engine/session';
 import { MUSCLES, MUSCLE_NAME, type Muscle } from '../engine/types';
 import { lastWeek } from '../engine/volume';
 import { kgText, useNow, useToday } from '../lib/hooks';
-import { useForge } from '../store/store';
+import { totalXp, useForge } from '../store/store';
 import { RANK_COLORS } from '../three/looks';
 import { Avatar } from '../ui/Avatar';
 import { Bar, Panel, Segmented, Sheet, cx } from '../ui/kit';
@@ -20,6 +21,7 @@ export const RankBadge = ({ rank, className }: { rank: number; className?: strin
 
 export function HunterPage() {
   const history = useForge((s) => s.history), active = useForge((s) => s.active), plan = useForge((s) => s.plan)!, profile = useForge((s) => s.profile)!, body = useForge((s) => s.body);
+  const aura = useForge((s) => s.aura), title = useForge((s) => s.title), streak = useForge((s) => s.streak), xp = useForge(totalXp);
   const day = useToday(), now = useNow(true, 60_000);
   const all = useMemo(() => (active ? [...history, active] : history), [history, active]);
   const scores = useMemo(() => muscleScores(all, day, body), [all, day, body]);
@@ -31,7 +33,8 @@ export function HunterPage() {
   const [pick, setPick] = useState<Muscle | null>(null), [openSession, setOpen] = useState<string | null>(null);
   const muscleRank = useMemo(() => Object.fromEntries(MUSCLES.map((m) => [m, scores[m].rank])) as Record<Muscle, number>, [scores]);
   const fatigue = useMemo(() => Object.fromEntries(MUSCLES.map((m) => [m, fatigueState(load[m])])) as Record<Muscle, Fatigue>, [load]);
-  const overall = rankFor(MUSCLES.reduce((n, m) => n + scores[m].score, 0) / MUSCLES.length, MUSCLE_RANK_AT);
+  const lv = levelFor(xp), overall = lv.rank, nextRank = HUNTER_RANK_AT[overall + 1];
+  const stats = useMemo(() => hunterStats({ scores, history, plan, streak: streak ?? newStreak(day), today: day, nutrition: 0, body }), [scores, history, plan, streak, day, body]);
   const recent = [...history].reverse().slice(0, 12), shown = history.find((h) => h.id === openSession);
   const choose = (m: Muscle) => { setPick(m === pick ? null : m); setMode('anatomy'); };
   const sel = pick ? scores[pick] : null;
@@ -40,10 +43,10 @@ export function HunterPage() {
       <section className="lg:sticky lg:top-8 lg:self-start">
         <div className="relative">
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between">
-            <div><p className="text-sm font-semibold text-dim">Hunter rank</p><h1 className="text-4xl leading-none font-semibold" style={{ color: overall >= 5 ? 'var(--color-violet-lit)' : undefined }}>{rankName(overall)}</h1></div>
+            <div><p className="text-sm font-semibold text-dim">{title ?? 'Hunter rank'}</p><h1 className="text-4xl leading-none font-semibold" style={{ color: overall >= 5 ? 'var(--color-violet-lit)' : undefined }}>{rankName(overall)}</h1></div>
             <div className="pointer-events-auto w-36"><Segmented label="Side" value={face} onChange={setFace} options={[['front', 'Front'], ['back', 'Back']]} /></div>
           </div>
-          <Avatar className="h-[56dvh] max-h-[620px] min-h-96 w-full lg:h-[68dvh]" mode={mode} rank={overall} muscleRank={muscleRank} fatigue={fatigue} aura="ember" face={face} picked={pick} onPick={choose} />
+          <Avatar className="h-[56dvh] max-h-[620px] min-h-96 w-full lg:h-[68dvh]" mode={mode} rank={overall} muscleRank={muscleRank} fatigue={fatigue} aura={aura} face={face} picked={pick} onPick={choose} />
         </div>
         <Segmented label="View" value={mode} onChange={(m) => { setMode(m); if (m === 'hunter') setPick(null); }} options={[['hunter', 'Hunter'], ['anatomy', 'Anatomy and ranks']]} />
         {mode === 'anatomy' && (
@@ -66,6 +69,20 @@ export function HunterPage() {
         )}
       </section>
       <div className="space-y-8">
+        <Panel title={`Level ${lv.level}`} tone={overall >= 5 ? 'violet' : 'cyan'}>
+          <div className="flex justify-between text-sm"><span className="num"><span className="text-ink">{lv.into.toLocaleString()}</span><span className="text-dim">/{lv.need.toLocaleString()} XP</span></span>{nextRank && <span className="text-dim">{rankName(overall + 1)} at level <span className="num">{nextRank}</span></span>}</div>
+          <div className="mt-2"><Bar value={lv.into} max={lv.need} color={overall >= 5 ? 'var(--color-violet)' : undefined} label="Progress to next level" /></div>
+          <dl className="mt-5 space-y-3">
+            {(Object.keys(STAT_INFO) as (keyof Stats)[]).map((k) => (
+              <div key={k} className="grid grid-cols-[3.2rem_1fr_2rem] items-center gap-x-3">
+                <dt className="font-display font-bold">{k}</dt>
+                <Bar value={stats[k]} max={100} label={k} height={10} />
+                <dd className="num text-right font-semibold">{stats[k]}</dd>
+                <dd className="col-span-2 col-start-2 mt-0.5 text-xs text-dim">{STAT_INFO[k]}</dd>
+              </div>
+            ))}
+          </dl>
+        </Panel>
         <Panel title="Muscles" tone="quiet">
           <p className="mb-3 text-sm text-dim">Sets in the last 7 days against this block's plan. Helpers count half.</p>
           <ul className="space-y-1">
@@ -104,7 +121,7 @@ export function HunterPage() {
                 <li key={h.id} className="border-b border-hair last:border-0">
                   <button type="button" className="flex min-h-13 w-full items-center justify-between gap-3 text-left" onClick={() => setOpen(h.id)}>
                     <span><span className="block font-semibold">{h.name}</span><span className="text-sm text-dim">{pretty(h.date)}</span></span>
-                    <span className="num text-right text-sm text-dim">{setsDone(h)} sets<br />{Math.round(tonnage(h.items.flatMap((i) => i.sets))).toLocaleString()} kg</span>
+                    <span className="num text-right text-sm text-dim">{h.kind === 'penalty' ? '10 min' : `${setsDone(h)} sets, ${Math.round(tonnage(h.items.flatMap((i) => i.sets))).toLocaleString()} kg`}<br /><span className="text-cyan">+{h.xp?.total ?? 0} XP</span>{!!h.prs?.length && <span className="text-crimson-lit"> {h.prs.length} PR</span>}</span>
                   </button>
                 </li>
               ))}
@@ -113,6 +130,7 @@ export function HunterPage() {
         </Panel>
       </div>
       <Sheet open={!!openSession} onClose={() => setOpen(null)} title={shown ? `${shown.name}, ${pretty(shown.date)}` : 'Quest'}>
+        {!!shown?.prs?.length && <ul className="mb-4 space-y-1 border-l-2 border-crimson pl-3 text-sm">{shown.prs.map((p) => <li key={p.ex}><span className="font-semibold text-crimson-lit">{getEx(p.ex).name}</span> {p.text}</li>)}</ul>}
         <ul className="space-y-3">
           {shown?.items.filter((i) => i.sets.length).map((i) => <li key={i.key}><h3 className="font-semibold">{getEx(i.sets[0]!.ex).name}</h3><p className="num text-sm text-dim">{i.sets.map((s) => (s.kg > 0 ? `${kgText(s.kg)}×${s.reps}` : s.reps)).join('  ')}</p></li>)}
         </ul>

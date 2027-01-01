@@ -1,17 +1,19 @@
 import { MotionConfig, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { goTab, useTab, type Tab } from './lib/hooks';
+import { GatesPage } from './pages/Gates';
 import { HunterPage } from './pages/Hunter';
 import { Onboarding } from './pages/Onboarding';
 import { QuestPage } from './pages/Quest';
 import { SystemPage } from './pages/System';
 import { storageFailed, watchStorage } from './store/storage';
 import { useForge } from './store/store';
+import { Cinematic } from './ui/Cinematic';
 import { Icon, type IconName } from './ui/icons';
 import { cx } from './ui/kit';
 import { RestTimer } from './ui/RestTimer';
 
-const NAV: [Tab, string, IconName][] = [['quest', 'Quest', 'quest'], ['hunter', 'Hunter', 'hunter'], ['system', 'System', 'system']];
+const NAV: [Tab, string, IconName][] = [['quest', 'Quest', 'quest'], ['hunter', 'Hunter', 'hunter'], ['gates', 'Gates', 'gate'], ['system', 'System', 'system']];
 
 function Nav({ tab }: { tab: Tab }) {
   return (
@@ -57,10 +59,12 @@ export function App() {
           <main className="mx-auto max-w-6xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-40 lg:px-10 lg:pt-10">
             {tab === 'quest' && <QuestPage />}
             {tab === 'hunter' && <HunterPage />}
+            {tab === 'gates' && <GatesPage />}
             {tab === 'system' && <SystemPage onRedo={() => { setRedo(true); goTab('quest'); }} />}
           </main>
           <Nav tab={tab} />
           <RestTimer />
+          <Cinematic />
         </div>
       )}
     </MotionConfig>
