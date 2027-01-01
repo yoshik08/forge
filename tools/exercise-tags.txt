@@ -1,0 +1,273 @@
+# FORGE exercise curation. One exercise per line, ';' separated:
+# id prefix: none = yuhonas/free-exercise-db, v4- = carried over from FORGE v4, fx- = written by hand for FORGE v5 to fill equipment gaps.
+# id ; primary ; secondary (0.5 set credit, '!' = full credit) ; pattern ; equipment ; C|I ; reps ; rest s ; tempo ; tier ; ref ; cues a/b/c ; options
+# ref  = estimated 1RM divided by body weight that earns full strength marks (a game rule, not a population norm).
+# tier = 1 staple, 2 solid, 3 situational. Options: bw=share of body weight moved, uni, sec, assist, start=kg, n=display name.
+# Muscles: ch ub mb lb fd sd rd bi tr fo qu ha gl ca co
+
+## chest
+Barbell_Bench_Press_-_Medium_Grip;ch;fd,tr;hp;barbell;C;6-10;150;3-1-1-0;1;1.5;Squeeze shoulder blades back and down/Lower to mid chest, elbows about 60 degrees/Drive feet down as you press;n=Barbell Bench Press
+Barbell_Incline_Bench_Press_-_Medium_Grip;ch;fd,tr;hp;barbell;C;6-10;150;3-1-1-0;1;1.2;Set the bench near 30 degrees/Touch the upper chest under control/Press up and slightly back;n=Incline Barbell Bench Press
+Decline_Barbell_Bench_Press;ch;tr;hp;barbell;C;6-10;150;3-1-1-0;3;1.55;Lock your legs in before unracking/Lower to the bottom of the chest/Keep wrists stacked over elbows
+Dumbbell_Bench_Press;ch;fd,tr;hp;dumbbell;C;8-12;120;3-1-1-0;1;0.6;Start with dumbbells over the shoulders/Lower until you feel a chest stretch/Press up without clashing the weights;start=10
+Incline_Dumbbell_Press;ch;fd,tr;hp;dumbbell;C;8-12;120;3-1-1-0;1;0.52;Set the bench near 30 degrees/Lower beside the upper chest/Keep ribs down as you press;start=10
+Dumbbell_Bench_Press_with_Neutral_Grip;ch;fd,tr;hp;dumbbell;C;8-12;120;3-1-1-0;2;0.58;Palms face each other throughout/Tuck elbows close to your sides/Pause low, then press smoothly;start=10;n=Neutral-Grip Dumbbell Press
+Decline_Dumbbell_Bench_Press;ch;tr;hp;dumbbell;C;8-12;120;3-1-1-0;3;0.62;Hook your feet in securely/Lower to the lower chest line/Press up over the shoulders;start=10
+One_Arm_Dumbbell_Bench_Press;ch;fd,tr,co;hp;dumbbell;C;8-12;90;3-1-1-0;3;0.5;Brace hard so you do not roll/Keep both shoulders on the bench/Count reps on each side;uni;start=7.5
+Dumbbell_Flyes;ch;;is;dumbbell;I;10-15;75;3-1-1-1;2;0.32;Keep a soft bend in the elbows/Open wide until the chest stretches/Hug a barrel on the way up;start=5
+Incline_Dumbbell_Flyes;ch;fd;is;dumbbell;I;10-15;75;3-1-1-1;2;0.3;Set the bench near 30 degrees/Lower in a wide arc, elbows soft/Squeeze the upper chest at the top;start=5
+Leverage_Chest_Press;ch;fd,tr;hp;machine;C;8-12;105;3-0-1-1;1;1.4;Set handles level with mid chest/Keep shoulder blades on the pad/Stop just short of locking out;n=Machine Chest Press
+Leverage_Incline_Chest_Press;ch;fd,tr;hp;machine;C;8-12;105;3-0-1-1;2;1.2;Set handles level with the upper chest/Shoulders stay down and back/Press without shrugging;n=Machine Incline Press
+Smith_Machine_Incline_Bench_Press;ch;fd,tr;hp;machine;C;8-12;120;3-1-1-0;2;1.2;Line the bar up with the upper chest/Lower slowly to a light touch/Press without bouncing;n=Smith Incline Press
+Smith_Machine_Bench_Press;ch;fd,tr;hp;machine;C;8-12;120;3-1-1-0;3;1.45;Line the bar up with mid chest/Keep forearms vertical at the bottom/Turn the hooks clear before rep one;n=Smith Bench Press
+Butterfly;ch;;is;machine;I;10-15;75;2-1-1-2;1;0.95;Set handles level with the chest/Lead with the elbows, not the hands/Hold the squeeze for a beat;n=Pec Deck Fly
+Dips_-_Chest_Version;ch;tr!,fd;hp;bodyweight;C;6-12;120;3-1-1-0;2;1.55;Lean forward with elbows slightly out/Lower until shoulders reach elbow height/Stop if the front of the shoulder hurts;bw=1;n=Chest Dips;bar
+Cable_Crossover;ch;fd;is;cable;I;10-15;75;3-0-1-2;1;0.3;Step forward with a staggered stance/Bring hands together at hip height/Let the chest stretch on the way back;n=High-to-Low Cable Fly
+Low_Cable_Crossover;ch;fd;is;cable;I;12-15;75;3-0-1-2;2;0.25;Start with hands beside the hips/Sweep up and in to eye level/Keep elbows softly bent;n=Low-to-High Cable Fly
+Flat_Bench_Cable_Flyes;ch;;is;cable;I;10-15;75;3-1-1-1;3;0.28;Centre the bench between low pulleys/Open until the chest stretches/Bring hands together over the chest
+Standing_Cable_Chest_Press;ch;fd,tr,co;hp;cable;C;10-15;90;3-0-1-1;2;0.5;Stagger your feet and brace/Press straight out from the chest/Resist the pull on the way back
+Incline_Cable_Chest_Press;ch;fd,tr;hp;cable;C;8-12;90;3-1-1-0;2;0.5;Set an incline bench between low pulleys/Press up over the upper chest/Lower until elbows pass the torso
+Pushups;ch;fd,tr,co;hp;bodyweight;C;8-20;75;3-1-1-0;1;1.3;Body straight from head to heels/Elbows about 45 degrees from your sides/Chest close to the floor every rep;bw=.64;n=Push-Up
+Push-Up_Wide;ch;fd,tr;hp;bodyweight;C;8-20;75;3-1-1-0;2;1.3;Hands a palm wider than shoulders/Lower with control, no sagging hips/Push the floor away;bw=.64;n=Wide Push-Up
+Push-Ups_With_Feet_Elevated;ch;fd!,tr;hp;bodyweight;C;6-15;90;3-1-1-0;2;1.3;Feet on a stable bench or step/Keep hips level with shoulders/Lower your face just past your hands;bw=.74;n=Feet-Elevated Push-Up
+Incline_Push-Up;ch;tr;hp;bodyweight;C;10-20;60;3-1-1-0;2;0.95;Hands on a stable raised surface/Keep the body in one line/Lower your chest to the edge;bw=.45
+Single-Arm_Push-Up;ch;tr,co;hp;bodyweight;C;3-8;120;3-1-1-0;3;1.3;Set feet wide for balance/Keep shoulders square to the floor/Count reps on each side;bw=.72;uni
+Bench_Press_-_With_Bands;ch;fd,tr;hp;band;C;12-20;60;2-1-1-1;3;0;Anchor the band behind your upper back/Press out without shrugging/Resist the band on the return;n=Band Chest Press
+
+## upper back: traps and rhomboids
+Bent_Over_Barbell_Row;ub;mb!,rd,bi,lb;hl;barbell;C;6-10;150;2-1-1-1;1;1.3;Hinge until your torso is near flat/Pull the bar to the lower ribs/Do not stand up as you pull;n=Barbell Row
+Reverse_Grip_Bent-Over_Rows;ub;mb!,bi;hl;barbell;C;8-12;120;2-1-1-1;3;1.2;Palms up, hands shoulder width/Elbows brush past your sides/Keep the back flat throughout;n=Underhand Barbell Row
+Lying_T-Bar_Row;ub;mb,rd,bi;hl;machine;C;8-12;105;2-1-1-1;1;1.1;Keep your chest on the pad/Drive elbows back, squeeze the blades/Lower until the arms are straight;n=Chest-Supported T-Bar Row
+T-Bar_Row_with_Handle;ub;mb!,bi,lb;hl;barbell;C;8-12;120;2-1-1-1;2;1.2;Hinge with a flat back/Pull the handle to your stomach/Keep the torso still;n=T-Bar Row
+Leverage_High_Row;ub;mb!,bi;hl;machine;C;8-12;105;2-1-1-1;2;1.2;Set the seat so you reach up/Pull elbows down and back/Return slowly to a full stretch;n=Machine High Row
+Seated_Cable_Rows;ub;mb!,rd,bi;hl;cable;C;8-12;105;2-1-1-1;1;1.1;Sit tall with knees soft/Pull to the waist, chest proud/Reach forward without rounding low;n=Seated Cable Row
+Seated_One-arm_Cable_Pulley_Rows;ub;mb!,bi;hl;cable;C;10-15;75;2-1-1-1;3;0.55;Sit tall and brace/Pull your elbow past your ribs/Count reps on each side;uni;n=One-Arm Cable Row
+Dumbbell_Incline_Row;ub;mb,rd,bi;hl;dumbbell;C;8-12;105;2-1-1-1;1;0.45;Lie chest down on a low incline/Pull elbows up and back/Squeeze shoulder blades together;start=7.5;n=Chest-Supported Dumbbell Row
+Bent_Over_Two-Dumbbell_Row;ub;mb!,rd,bi,lb;hl;dumbbell;C;8-12;105;2-1-1-1;2;0.5;Hinge with a long flat back/Pull the weights to your ribs/Lower fully without jerking;start=10;n=Two-Dumbbell Row
+Alternating_Renegade_Row;ub;co!,mb;hl;dumbbell;C;6-10;90;2-1-1-0;3;0.35;Hold a push-up position, feet wide/Row without twisting your hips/Count reps on each side;uni;start=7.5;n=Renegade Row
+Barbell_Shrug;ub;fo;is;barbell;I;10-15;75;2-1-1-2;2;1.9;Stand tall with straight arms/Lift shoulders straight up/Hold the top, do not roll;start=40
+Dumbbell_Shrug;ub;fo;is;dumbbell;I;10-15;75;2-1-1-2;1;0.75;Arms long at your sides/Lift shoulders toward your ears/Pause at the top;start=15
+Cable_Shrugs;ub;fo;is;cable;I;12-15;75;2-1-1-2;2;1.5;Stand close to the low pulley/Lift shoulders straight up/Lower to a full stretch;start=20;n=Cable Shrug
+Leverage_Shrug;ub;fo;is;machine;I;10-15;75;2-1-1-2;3;2;Stand tall with arms straight/Lift without bending elbows/Lower slowly;start=40;n=Machine Shrug
+Inverted_Row;ub;mb!,rd,bi,co;hl;bodyweight;C;6-15;90;2-1-1-1;1;0.95;Hang under a secure waist-high bar/Keep the body straight like a plank/Pull your chest to the bar;bw=.6;bar
+Suspended_Row;ub;mb!,rd,bi;hl;bodyweight;C;8-15;90;2-1-1-1;2;0.9;Check the strap anchor first/Lean back with a straight body/Pull hands to your ribs;bw=.55;bar;n=Suspension Strap Row
+Scapular_Pull-Up;ub;mb;vl;bodyweight;I;8-15;60;2-1-1-1;2;1.35;Hang with straight arms/Pull shoulder blades down and together/Do not bend the elbows;bw=1;bar
+v4-snow-angel;ub;rd!;is;bodyweight;I;10-20;45;2-1-2-1;1;0;Lie face down with arms long/Sweep arms out and down slowly/Keep your neck relaxed;n=Prone Reverse Snow Angel
+v4-wall-slide;ub;sd;is;bodyweight;I;10-20;45;2-1-2-1;3;0;Back and forearms against the wall/Slide up without arching/Pull the blades down on return;n=Wall Slide
+v4-band-row;ub;mb,bi;hl;band;C;12-20;60;2-1-1-1;3;0;Check the anchor before you pull/Bring elbows toward your ribs/Do not lean back;n=Band Row
+
+## mid back: lats
+Wide-Grip_Lat_Pulldown;mb;bi,ub,fo;vl;cable;C;8-12;105;3-0-1-1;1;1.05;Lock thighs under the pad/Pull elbows down to your ribs/Control the bar back up;n=Lat Pulldown
+V-Bar_Pulldown;mb;bi,ub,fo;vl;cable;C;8-12;105;3-0-1-1;1;1.1;Lean back slightly, chest up/Drive elbows down to your sides/Let the lats stretch at the top;n=Neutral-Grip Pulldown
+Underhand_Cable_Pulldowns;mb;bi!,ub;vl;cable;C;8-12;105;3-0-1-1;2;1.05;Palms face you, shoulder width/Pull the bar to the upper chest/Keep the torso still;n=Underhand Pulldown
+One_Arm_Lat_Pulldown;mb;bi;vl;cable;C;10-15;75;3-0-1-1;2;0.5;Reach up fully on each rep/Pull your elbow to your hip/Count reps on each side;uni;n=One-Arm Pulldown
+Straight-Arm_Pulldown;mb;tr;is;cable;I;10-15;75;3-0-1-2;1;0.45;Hinge slightly with soft elbows/Sweep the bar to your thighs/Squeeze the lats at the bottom
+Rope_Straight-Arm_Pulldown;mb;tr;is;cable;I;12-15;75;3-0-1-2;3;0.4;Hinge slightly with soft elbows/Pull the rope past your hips/Return to a full stretch
+Kneeling_Single-Arm_High_Pulley_Row;mb;bi,co;vl;cable;C;10-15;75;3-0-1-1;3;0.45;Half-kneel facing the pulley/Pull your elbow down to your ribs/Count reps on each side;uni;n=Half-Kneeling Cable Pulldown
+One-Arm_Dumbbell_Row;mb;ub!,bi,rd;hl;dumbbell;C;8-12;90;2-1-1-1;1;0.58;Brace one hand on a bench/Pull the weight toward your hip/Count reps on each side;uni;start=10
+Bent_Over_Two-Dumbbell_Row_With_Palms_In;mb;ub!,bi;hl;dumbbell;C;8-12;105;2-1-1-1;2;0.5;Hinge with a flat back, palms in/Drag elbows back along your sides/Lower to straight arms;start=10;n=Neutral-Grip Dumbbell Row
+Bent-Arm_Dumbbell_Pullover;mb;ch,tr;is;dumbbell;I;10-15;75;3-1-1-0;2;0.5;Lie with your upper back supported/Lower behind your head, elbows soft/Pull back over the chest;start=7.5;n=Dumbbell Pullover
+Straight-Arm_Dumbbell_Pullover;mb;ch;is;dumbbell;I;10-15;75;3-1-1-0;3;0.4;Keep arms long with soft elbows/Lower only as far as shoulders allow/Keep ribs down;start=5
+Leverage_Iso_Row;mb;ub!,bi;hl;machine;C;8-12;105;2-1-1-1;1;1.2;Chest on the pad, feet planted/Drive elbows back past your ribs/Return until arms are straight;n=Machine Row
+Pullups;mb;bi,ub,fo;vl;bodyweight;C;5-12;120;3-0-1-1;1;1.45;Start from a dead hang/Pull elbows down, chin over the bar/Lower all the way, no swinging;bw=1;bar;n=Pull-Up
+Chin-Up;mb;bi!,ub;vl;bodyweight;C;5-12;120;3-0-1-1;1;1.5;Palms face you, shoulder width/Pull your chest toward the bar/Lower slowly to straight arms;bw=1;bar
+V-Bar_Pullup;mb;bi,ub;vl;bodyweight;C;5-12;120;3-0-1-1;2;1.45;Palms face each other/Pull your sternum toward your hands/Lower to a full hang;bw=1;bar;n=Neutral-Grip Pull-Up
+v4-assisted-pull-up;mb;bi,ub;vl;machine;C;8-12;105;3-0-1-1;2;0;Log the assistance, less is harder/Pull elbows to your ribs/Lower under control;assist;start=30;n=Assisted Pull-Up
+Band_Assisted_Pull-Up;mb;bi,ub;vl;band;C;6-12;105;3-0-1-1;3;0;Secure the band around the bar/Pull elbows down to your sides/Resist the band on the way down;n=Band-Assisted Pull-Up
+v4-band-pulldown;mb;bi;vl;band;C;12-20;60;2-1-1-1;3;0;Use a tested high anchor/Pull elbows down to your sides/Do not rock your torso;n=Band Pulldown
+
+## lower back
+Hyperextensions_Back_Extensions;lb;gl,ha;hi;machine;I;10-15;75;2-1-1-1;1;0.9;Pad just below the hip crease/Hinge down with a long spine/Finish in line, do not over-arch;bw=.45;n=Back Extension
+Hyperextensions_With_No_Hyperextension_Bench;lb;gl;hi;bodyweight;I;10-15;60;2-1-1-1;2;0.75;Hang your torso off a stable bench/Have your legs held or anchored/Rise until your body is straight;bw=.4;n=Bench Back Extension
+Superman;lb;ub;is;bodyweight;I;10-20;45;1-2-1-2;1;0;Lie face down with arms long/Lift arms and legs together/Hold two seconds, lower softly
+v4-bird-dog;lb;co!;is;bodyweight;I;8-15;45;2-2-1-0;1;0;On all fours, back flat/Reach opposite arm and leg/Keep hips level, count each side;uni;n=Bird Dog
+Good_Morning;lb;ha!,gl;hi;barbell;C;8-12;120;3-1-1-0;3;0.8;Bar high on the back, knees soft/Push hips back until hamstrings stretch/Keep it light and controlled
+Stiff_Leg_Barbell_Good_Morning;lb;ha!,gl;hi;barbell;C;8-12;120;3-1-1-0;3;0.7;Start with an empty bar/Hinge with nearly straight legs/Stop before your back rounds
+Rack_Pulls;lb;gl!,ub,fo;hi;barbell;C;5-8;180;2-1-1-1;2;2.5;Set pins just below the knees/Brace, then push the floor away/Lock out with hips, not the back;start=40
+Cable_Deadlifts;lb;gl!,qu;hi;cable;C;10-15;90;3-1-1-0;2;0.9;Stand between two low pulleys/Keep your chest up and back flat/Push through the whole foot;start=15;n=Cable Deadlift
+fx-db-hinge;lb;fo,gl;hi;dumbbell;C;10-15;75;3-1-1-0;2;0.6;Soft knees, weights at your sides/Hinge to mid shin with a flat back/Squeeze glutes to stand;start=10;n=Dumbbell Hinge
+
+## front delts
+Standing_Military_Press;fd;sd,tr,co;vp;barbell;C;6-10;150;2-1-1-1;1;0.95;Squeeze glutes and brace/Press the bar close past your face/Finish with biceps by your ears;n=Overhead Press
+Seated_Barbell_Military_Press;fd;sd,tr;vp;barbell;C;6-10;150;2-1-1-1;2;0.95;Set the back pad nearly upright/Lower to the collarbone/Press without flaring your ribs;n=Seated Barbell Press
+Seated_Dumbbell_Press;fd;sd,tr;vp;dumbbell;C;8-12;105;3-0-1-1;1;0.38;Back against the pad, feet flat/Lower to ear height/Press up without leaning back;start=7.5;n=Seated Dumbbell Press
+Standing_Dumbbell_Press;fd;sd,tr,co;vp;dumbbell;C;8-12;105;3-0-1-1;2;0.35;Squeeze glutes to protect the back/Press straight up from ear height/Lower slowly;start=7.5
+Arnold_Dumbbell_Press;fd;sd!,tr;vp;dumbbell;C;8-12;105;3-0-1-1;2;0.33;Start with palms facing you/Rotate out as you press/Reverse the path on the way down;start=7.5;n=Arnold Press
+Machine_Shoulder_Military_Press;fd;sd,tr;vp;machine;C;8-12;105;3-0-1-1;1;0.9;Set handles at ear height/Keep your back on the pad/Stop just short of locking out;n=Machine Shoulder Press
+Smith_Machine_Overhead_Shoulder_Press;fd;sd,tr;vp;machine;C;8-12;105;3-0-1-1;3;0.95;Bar path just in front of your face/Lower to chin height/Press without shrugging;n=Smith Shoulder Press
+Cable_Shoulder_Press;fd;sd,tr;vp;cable;C;10-15;90;3-0-1-1;1;0.35;Stand between low pulleys/Press up and slightly in/Keep ribs down;start=7.5
+Alternating_Cable_Shoulder_Press;fd;sd,tr,co;vp;cable;C;10-15;90;3-0-1-1;2;0.33;Brace as you press one side/Keep hips square/Count reps on each side;uni;start=5
+Front_Dumbbell_Raise;fd;sd;is;dumbbell;I;12-15;60;2-1-1-1;2;0.2;Lift to shoulder height, no higher/Do not swing your torso/Lower for two seconds;start=5
+Front_Cable_Raise;fd;sd;is;cable;I;12-15;60;2-1-1-1;2;0.2;Face away from a low pulley/Lift to shoulder height/Keep your torso still;start=5
+Front_Plate_Raise;fd;sd;is;other;I;12-15;60;2-1-1-1;3;0.25;Hold the plate at its sides/Lift to eye level/Lower slowly;start=5
+v4-pike-push-up;fd;tr!,sd,ch;vp;bodyweight;C;6-15;90;3-1-1-0;1;1.1;Raise hips high into a V/Lower your head between your hands/Press back, no load on the neck;bw=.55;n=Pike Push-Up
+Handstand_Push-Ups;fd;tr!,sd;vp;bodyweight;C;3-10;150;3-1-1-0;3;1.3;Heels on the wall, body tight/Lower with control to a soft pad/Press until arms are straight;bw=.95;n=Wall Handstand Push-Up
+
+## side delts
+Side_Lateral_Raise;sd;;is;dumbbell;I;12-20;60;2-0-1-1;1;0.2;Lead with your elbows/Raise to shoulder height/Lower slowly, no swinging;start=5;n=Dumbbell Lateral Raise
+Seated_Side_Lateral_Raise;sd;;is;dumbbell;I;12-20;60;2-0-1-1;1;0.18;Sit tall at the edge of a bench/Lift elbows out to shoulder height/Pause, then lower slowly;start=5;n=Seated Lateral Raise
+One-Arm_Incline_Lateral_Raise;sd;;is;dumbbell;I;12-15;60;2-1-1-1;2;0.15;Lie side-on to an incline bench/Lift to shoulder height/Count reps on each side;uni;start=2.5;n=Incline Lateral Raise
+Standing_Dumbbell_Upright_Row;sd;ub!,bi;is;dumbbell;C;10-15;75;2-1-1-1;2;0.3;Elbows lead and stay above hands/Stop at lower chest height/Skip it if shoulders pinch;start=5;n=Dumbbell Upright Row
+Cable_Seated_Lateral_Raise;sd;;is;cable;I;12-20;60;2-0-1-1;1;0.14;Sit between two low pulleys/Sweep arms out to shoulder height/Resist all the way down;start=2.5
+Standing_Low-Pulley_Deltoid_Raise;sd;;is;cable;I;12-20;60;2-0-1-1;1;0.16;Cable runs behind or across you/Lift out to shoulder height/Count reps on each side;uni;start=2.5;n=One-Arm Cable Lateral Raise
+Upright_Cable_Row;sd;ub!,bi;is;cable;C;10-15;75;2-1-1-1;2;0.55;Hands a little wider than shoulders/Lead with elbows to chest height/Lower under control
+Upright_Barbell_Row;sd;ub!,bi;is;barbell;C;10-15;75;2-1-1-1;3;0.65;Use a wider than shoulder grip/Lift elbows to shoulder height/Skip it if shoulders pinch;n=Barbell Upright Row
+Smith_Machine_Upright_Row;sd;ub!;is;machine;C;10-15;75;2-1-1-1;3;0.65;Grip wider than your shoulders/Lead with elbows to chest height/Keep wrists straight;n=Smith Upright Row
+Lateral_Raise_-_With_Bands;sd;;is;band;I;15-20;45;2-0-1-1;3;0;Stand on the band evenly/Lead with elbows to shoulder height/Lower slowly;n=Band Lateral Raise
+
+## rear delts
+Face_Pull;rd;ub!,sd;is;cable;I;12-20;60;2-1-1-2;1;0.4;Set the rope at face height/Pull toward your eyes, elbows high/Turn knuckles back at the end
+Cable_Rear_Delt_Fly;rd;ub;is;cable;I;12-20;60;2-1-1-1;1;0.14;Cross the cables, no handles needed/Open arms wide with soft elbows/Do not squeeze blades early;start=2.5
+Cable_Rope_Rear-Delt_Rows;rd;ub!,bi;hl;cable;C;10-15;75;2-1-1-1;2;0.65;Sit tall with the rope/Pull to the upper chest, elbows wide/Return slowly;n=Rope Rear-Delt Row
+Reverse_Flyes;rd;ub;is;dumbbell;I;12-20;60;2-1-1-1;1;0.16;Lie chest down on an incline/Open arms wide, elbows soft/Lower without dropping;start=2.5;n=Chest-Supported Reverse Fly
+Seated_Bent-Over_Rear_Delt_Raise;rd;ub;is;dumbbell;I;12-20;60;2-1-1-1;1;0.16;Sit and fold over your thighs/Raise arms out to the sides/Keep your neck long;start=2.5;n=Seated Rear-Delt Raise
+Lying_Rear_Delt_Raise;rd;ub;is;dumbbell;I;12-15;60;2-1-1-1;2;0.14;Lie face down on a flat bench/Lift arms out to shoulder level/Lower slowly;start=2.5
+Dumbbell_Lying_One-Arm_Rear_Lateral_Raise;rd;ub;is;dumbbell;I;12-15;60;2-1-1-1;3;0.14;Lie on your side or face down/Lift with the back of the shoulder/Count reps on each side;uni;start=2.5;n=One-Arm Rear-Delt Raise
+Barbell_Rear_Delt_Row;rd;ub!,bi;hl;barbell;C;8-12;90;2-1-1-1;2;0.8;Hinge flat with a wide grip/Pull to the upper chest, elbows out/Keep it lighter than a normal row
+Reverse_Machine_Flyes;rd;ub;is;machine;I;12-20;60;2-1-1-1;1;0.65;Face the pad, handles at shoulder height/Sweep arms back, elbows soft/Pause before returning;n=Reverse Pec Deck
+Band_Pull_Apart;rd;ub!;is;band;I;15-25;45;1-1-1-1;3;0;Hold the band at chest height/Pull hands apart, arms long/Return slowly
+Back_Flyes_-_With_Bands;rd;ub;is;band;I;15-20;45;2-1-1-1;3;0;Anchor the band at chest height/Open arms wide with soft elbows/Resist the return;n=Band Reverse Fly
+
+## biceps
+Barbell_Curl;bi;fo;is;barbell;I;8-12;75;3-0-1-1;1;0.62;Elbows pinned to your sides/Curl without leaning back/Lower for three seconds;start=10
+EZ-Bar_Curl;bi;fo;is;barbell;I;8-12;75;3-0-1-1;1;0.62;Grip the angled part of the bar/Keep upper arms still/Lower until arms are straight;start=10
+Preacher_Curl;bi;fo;is;barbell;I;8-12;75;3-1-1-0;2;0.5;Armpits snug over the pad/Lower almost to straight arms/Do not bounce at the bottom;start=10
+Spider_Curl;bi;;is;barbell;I;10-15;60;3-0-1-2;3;0.42;Lie chest down on an incline/Let arms hang straight down/Squeeze hard at the top;start=7.5
+Dumbbell_Bicep_Curl;bi;fo;is;dumbbell;I;8-12;75;3-0-1-1;1;0.27;Turn palms up as you lift/Keep elbows by your ribs/Lower slowly;start=5;n=Dumbbell Curl
+Hammer_Curls;bi;fo!;is;dumbbell;I;10-15;60;3-0-1-1;1;0.3;Palms face each other throughout/Keep upper arms still/Lower under control;start=5;n=Hammer Curl
+Incline_Dumbbell_Curl;bi;fo;is;dumbbell;I;10-15;60;3-1-1-0;1;0.22;Sit back at about 60 degrees/Let arms hang behind your body/Curl without moving the elbows;start=5
+Concentration_Curls;bi;;is;dumbbell;I;10-15;60;3-0-1-2;2;0.23;Brace your elbow on your inner thigh/Curl and squeeze at the top/Count reps on each side;uni;start=5;n=Concentration Curl
+Cross_Body_Hammer_Curl;bi;fo!;is;dumbbell;I;10-15;60;3-0-1-1;2;0.3;Curl across toward the other shoulder/Keep your torso still/Count reps on each side;uni;start=5
+Zottman_Curl;bi;fo!;is;dumbbell;I;10-15;60;3-0-1-1;3;0.22;Curl up with palms up/Rotate palms down at the top/Lower slowly with palms down;start=5
+Standing_Biceps_Cable_Curl;bi;fo;is;cable;I;10-15;60;3-0-1-1;1;0.6;Stand close to the low pulley/Keep elbows at your sides/Resist all the way down;n=Cable Curl
+Cable_Hammer_Curls_-_Rope_Attachment;bi;fo!;is;cable;I;10-15;60;3-0-1-1;1;0.55;Hold the rope with palms facing in/Curl without moving your elbows/Split the rope at the top;n=Rope Hammer Curl
+High_Cable_Curls;bi;;is;cable;I;12-15;60;3-0-1-2;2;0.3;Arms out at shoulder height/Curl hands toward your ears/Keep upper arms level;start=5;n=High Cable Curl
+Cable_Preacher_Curl;bi;fo;is;cable;I;10-15;60;3-1-1-0;2;0.5;Armpits snug over the pad/Lower to nearly straight arms/Curl without lifting your elbows
+Machine_Preacher_Curls;bi;fo;is;machine;I;10-15;60;3-1-1-0;1;0.55;Line elbows up with the pivot/Lower slowly to a stretch/Keep shoulders down;start=10;n=Machine Preacher Curl
+v4-band-curl;bi;fo;is;band;I;12-20;45;3-0-1-1;3;0;Stand on the band securely/Keep elbows still/Lower slowly against the pull;n=Band Curl
+
+## triceps
+Close-Grip_Barbell_Bench_Press;tr;ch!,fd;hp;barbell;C;6-10;120;3-1-1-0;1;1.25;Hands just inside shoulder width/Keep elbows close to your sides/Lower to the lower chest;n=Close-Grip Bench Press
+EZ-Bar_Skullcrusher;tr;;is;barbell;I;8-12;75;3-1-1-0;1;0.55;Lower the bar behind your hairline/Keep upper arms angled back/Extend without flaring elbows;start=10;n=EZ-Bar Skullcrusher
+Standing_Overhead_Barbell_Triceps_Extension;tr;;is;barbell;I;10-15;75;3-1-1-0;3;0.45;Brace and keep ribs down/Lower behind your head/Extend to straight arms;start=10;n=Overhead Barbell Extension
+Dips_-_Triceps_Version;tr;ch!,fd;vp;bodyweight;C;6-12;120;3-1-1-0;2;1.55;Stay upright with elbows back/Lower until upper arms are level/Stop if your shoulders pinch;bw=1;bar;n=Triceps Dips
+Triceps_Pushdown;tr;;is;cable;I;10-15;60;2-1-1-1;1;0.65;Elbows pinned to your sides/Push down to straight arms/Let the bar rise to mid chest
+Triceps_Pushdown_-_Rope_Attachment;tr;;is;cable;I;10-15;60;2-1-1-1;1;0.5;Elbows pinned to your sides/Split the rope at the bottom/Control the way up;n=Rope Pushdown
+Cable_Rope_Overhead_Triceps_Extension;tr;;is;cable;I;10-15;60;3-1-1-0;1;0.45;Face away from the pulley, one foot forward/Stretch with elbows by your ears/Extend without arching;n=Overhead Rope Extension
+Reverse_Grip_Triceps_Pushdown;tr;;is;cable;I;12-15;60;2-1-1-1;3;0.4;Palms up, wrists straight/Keep elbows still/Squeeze at the bottom;n=Reverse-Grip Pushdown
+Cable_One_Arm_Tricep_Extension;tr;;is;cable;I;12-15;60;2-1-1-1;2;0.25;Elbow close to your side/Extend fully, then return slowly/Count reps on each side;uni;start=5;n=One-Arm Cable Pushdown
+Seated_Triceps_Press;tr;;is;dumbbell;I;10-15;75;3-1-1-0;1;0.42;Hold one dumbbell with both hands/Lower behind your head, elbows in/Extend until arms are straight;start=7.5;n=Overhead Dumbbell Extension
+Lying_Dumbbell_Tricep_Extension;tr;;is;dumbbell;I;10-15;75;3-1-1-0;1;0.22;Lie back with arms vertical/Bend only at the elbows/Lower beside your head;start=5;n=Dumbbell Skullcrusher
+Close-Grip_Dumbbell_Press;tr;ch!,fd;hp;dumbbell;C;8-12;105;3-1-1-0;2;0.5;Press the dumbbells together/Lower to mid chest, elbows tucked/Squeeze triceps at the top;start=10
+Tricep_Dumbbell_Kickback;tr;;is;dumbbell;I;12-15;60;2-0-1-2;2;0.16;Hinge with your upper arm level/Extend to a straight arm/Hold the top for two seconds;start=2.5;n=Dumbbell Kickback
+Dumbbell_Floor_Press;tr;ch!,fd;hp;dumbbell;C;8-12;105;3-1-1-0;2;0.55;Lie with knees bent/Lower until upper arms touch softly/Press without bouncing;start=10
+Dip_Machine;tr;ch;vp;machine;C;8-12;90;3-0-1-1;1;1.4;Sit tall with shoulders down/Push to straight arms/Return until elbows reach 90 degrees;n=Machine Dip
+Machine_Triceps_Extension;tr;;is;machine;I;10-15;60;3-1-1-1;2;0.6;Line elbows up with the pivot/Extend without lifting your shoulders/Return to a full stretch;start=10
+Push-Ups_-_Close_Triceps_Position;tr;ch!,fd,co;hp;bodyweight;C;6-15;75;3-1-1-0;1;1.3;Hands under your chest/Elbows brush your ribs/Keep your body in one line;bw=.64;n=Close-Grip Push-Up
+Bench_Dips;tr;ch,fd;vp;bodyweight;C;8-20;75;3-1-1-0;2;0.85;Hands on a stable bench behind you/Lower until elbows reach 90 degrees/Stop if your shoulders pinch;bw=.45;n=Bench Dip
+Body_Tricep_Press;tr;co;is;bodyweight;I;8-15;75;3-1-1-0;2;0.7;Hands on a secure bar or bench/Lower your forehead toward your hands/Extend only at the elbows;bw=.4;n=Bodyweight Triceps Press
+
+## forearms
+Palms-Up_Barbell_Wrist_Curl_Over_A_Bench;fo;;is;barbell;I;12-20;45;2-1-1-1;1;0.45;Forearms flat on the bench/Let the bar roll to your fingers/Curl only the wrists;start=10;n=Barbell Wrist Curl
+Palms-Down_Wrist_Curl_Over_A_Bench;fo;;is;barbell;I;12-20;45;2-1-1-1;2;0.28;Forearms flat, palms down/Lift the knuckles up/Lower slowly;start=7.5;n=Reverse Barbell Wrist Curl
+Reverse_Barbell_Curl;fo;bi!;is;barbell;I;10-15;60;3-0-1-1;1;0.42;Palms down, wrists straight/Keep elbows at your sides/Lower for three seconds;start=10
+Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench;fo;;is;dumbbell;I;12-20;45;2-1-1-1;1;0.2;Forearms supported, palms up/Let the weight roll to your fingers/Curl only the wrists;start=5;n=Dumbbell Wrist Curl
+Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench;fo;;is;dumbbell;I;12-20;45;2-1-1-1;2;0.13;Forearms supported, palms down/Lift knuckles toward the ceiling/Lower slowly;start=2.5;n=Reverse Dumbbell Wrist Curl
+Standing_Dumbbell_Reverse_Curl;fo;bi!;is;dumbbell;I;10-15;60;3-0-1-1;1;0.2;Palms down, wrists straight/Curl with still upper arms/Lower slowly;start=5;n=Dumbbell Reverse Curl
+Farmers_Walk;fo;ub!,co!,gl;cy;dumbbell;C;30-60;90;1-0-1-0;1;0;Stand tall, weights at your sides/Take short quick steps/Keep shoulders level and ribs down;sec;start=15;n=Farmer's Walk
+Cable_Wrist_Curl;fo;;is;cable;I;12-20;45;2-1-1-1;1;0.4;Rest forearms on a bench, palms up/Let the handle stretch your fingers/Curl only the wrists;start=7.5
+Reverse_Cable_Curl;fo;bi!;is;cable;I;10-15;60;3-0-1-1;1;0.42;Palms down on a straight bar/Keep elbows still/Resist on the way down
+Plate_Pinch;fo;;is;other;I;20-40;60;0-0-0-0;3;0;Pinch two plates smooth side out/Stand tall with arms straight/Hold, then set them down safely;sec;start=5
+Wrist_Roller;fo;;is;other;I;30-60;60;1-0-1-0;3;0;Arms straight out in front/Roll the weight up slowly/Roll it down with control;sec;start=2.5
+
+## quads
+Barbell_Squat;qu;gl,lb,co;sq;barbell;C;5-8;180;3-1-1-0;1;2;Brace before you descend/Knees track over your toes/Drive up through the mid foot;n=Barbell Back Squat
+Front_Barbell_Squat;qu;gl,co!;sq;barbell;C;6-10;150;3-1-1-0;1;1.6;Elbows high, bar on the shoulders/Sit straight down between the hips/Keep your chest tall;n=Front Squat
+Barbell_Hack_Squat;qu;gl,fo;sq;barbell;C;8-12;120;3-1-1-0;3;1.6;Bar behind your legs/Push the floor away/Keep your chest up;n=Barbell Hack Squat
+Hack_Squat;qu;gl;sq;machine;C;8-12;120;3-1-1-0;1;2;Back flat on the pad/Lower until thighs pass level/Push through the whole foot;start=30
+Leg_Press;qu;gl;sq;machine;C;8-15;120;3-1-1-0;1;3.2;Feet shoulder width on the plate/Lower until hips stay just down/Never snap the knees straight;start=40
+Smith_Machine_Squat;qu;gl;sq;machine;C;8-12;120;3-1-1-0;2;1.9;Feet slightly ahead of the bar/Sit down between your hips/Drive up without bouncing;n=Smith Squat
+Leg_Extensions;qu;;is;machine;I;10-15;75;3-0-1-2;1;1;Line knees up with the pivot/Lift and hold for two seconds/Lower for three seconds;n=Leg Extension
+Single-Leg_Leg_Extension;qu;;is;machine;I;10-15;60;3-0-1-2;3;0.5;Line your knee up with the pivot/Squeeze at the top/Count reps on each side;uni;start=10
+Goblet_Squat;qu;gl,co;sq;dumbbell;C;8-15;105;3-1-1-0;1;0.75;Hold one weight against your chest/Elbows inside your knees at the bottom/Stay tall as you stand;start=10
+Dumbbell_Squat;qu;gl,fo;sq;dumbbell;C;8-15;105;3-1-1-0;1;0.6;Weights hang at your sides/Sit back and down, chest up/Push through the mid foot;start=10
+Split_Squat_with_Dumbbells;qu;gl!;lu;dumbbell;C;8-12;90;3-1-1-0;1;0.5;Back foot on a bench or the floor/Drop straight down, front heel planted/Count reps on each side;uni;start=7.5;n=Dumbbell Split Squat
+Dumbbell_Lunges;qu;gl!,ha;lu;dumbbell;C;8-12;90;2-1-1-0;2;0.5;Take a long step forward/Back knee close to the floor/Count reps on each side;uni;start=7.5;n=Dumbbell Lunge
+Barbell_Lunge;qu;gl!,ha;lu;barbell;C;8-12;105;2-1-1-0;2;1.1;Step long, torso upright/Back knee close to the floor/Count reps on each side;uni;n=Barbell Lunge
+Smith_Single-Leg_Split_Squat;qu;gl!;lu;machine;C;8-12;105;3-1-1-0;2;1.1;Front foot ahead of the bar/Drop straight down/Count reps on each side;uni;n=Smith Split Squat
+Bodyweight_Squat;qu;gl;sq;bodyweight;C;12-25;60;3-1-1-0;1;1.3;Feet shoulder width, heels down/Sit between your hips/Stand tall, squeeze glutes;bw=.7
+Bodyweight_Walking_Lunge;qu;gl!,ha;lu;bodyweight;C;10-20;75;2-1-1-0;1;1.4;Long steps with a tall torso/Back knee close to the floor/Count reps on each side;bw=.8;uni;n=Walking Lunge
+fx-bw-split-squat;qu;gl!;lu;bodyweight;C;8-20;75;3-1-1-0;1;1.4;Back foot on a step or the floor/Drop straight down, front heel planted/Count reps on each side;bw=.8;uni;n=Bodyweight Split Squat
+Front_Squats_With_Two_Kettlebells;qu;gl,co;sq;kettlebell;C;8-12;120;3-1-1-0;3;0.55;Rack both bells on your forearms/Sit down between your hips/Keep elbows lifted;start=10;n=Double Kettlebell Front Squat
+fx-cable-squat;qu;gl,co;sq;cable;C;12-20;90;3-1-1-0;1;0.8;Hold a low rope at your chest/Sit down tall against the pull/Drive up through the mid foot;start=15;n=Cable Goblet Squat
+fx-cable-split-squat;qu;gl!;lu;cable;C;10-15;75;3-1-1-0;1;0.5;Hold a low handle at your side/Drop straight down, front heel planted/Count reps on each side;uni;start=7.5;n=Cable Split Squat
+
+## hamstrings
+Romanian_Deadlift;ha;gl!,lb,fo;hi;barbell;C;6-10;150;3-1-1-0;1;1.7;Push your hips back, knees soft/Keep the bar against your legs/Stop before your back rounds;start=30
+Stiff-Legged_Barbell_Deadlift;ha;gl!,lb!;hi;barbell;C;8-12;120;3-1-1-0;2;1.6;Knees almost straight, not locked/Lower until hamstrings stop you/Stand by squeezing your glutes;start=30;n=Stiff-Leg Deadlift
+v4-db-rdl;ha;gl!,lb,fo;hi;dumbbell;C;8-12;105;3-1-1-0;1;0.65;Slide the weights down your thighs/Push hips back with soft knees/Stop before your back rounds;start=10;n=Dumbbell Romanian Deadlift
+Stiff-Legged_Dumbbell_Deadlift;ha;gl!,lb;hi;dumbbell;C;8-12;105;3-1-1-0;2;0.6;Knees almost straight, not locked/Hinge until hamstrings stretch/Keep a long flat back;start=10;n=Stiff-Leg Dumbbell Deadlift
+Kettlebell_One-Legged_Deadlift;ha;gl!,co;hi;dumbbell;C;8-12;75;3-1-1-0;2;0.35;Stand on one leg, hips square/Reach the free leg straight back/Count reps on each side;uni;start=7.5;n=Single-Leg Romanian Deadlift
+Lying_Leg_Curls;ha;ca;is;machine;I;10-15;75;3-0-1-1;1;0.75;Line knees up with the pivot/Keep hips pressed down/Lower for three seconds;start=15;n=Lying Leg Curl
+Seated_Leg_Curl;ha;ca;is;machine;I;10-15;75;3-0-1-1;1;0.8;Lock the thigh pad down firmly/Curl heels under the seat/Return slowly to a stretch;start=15
+Standing_Leg_Curl;ha;;is;machine;I;10-15;60;3-0-1-1;3;0.4;Keep your thigh against the pad/Curl your heel to your glute/Count reps on each side;uni;start=7.5
+Glute_Ham_Raise;ha;gl;is;machine;I;6-12;105;3-1-1-0;3;1;Feet locked, knees on the pad/Lower with a straight body/Pull back up with the hamstrings;bw=.7
+v4-sliding-curl;ha;gl;is;bodyweight;I;8-15;75;3-1-1-0;1;0.6;Bridge up with heels on a towel/Slide your heels out slowly/Pull back in, hips stay high;bw=.4;n=Sliding Leg Curl
+Natural_Glute_Ham_Raise;ha;gl,lb;is;bodyweight;I;3-10;120;4-0-1-0;2;0.95;Anchor your heels securely/Lower as slowly as you can/Push off with your hands to return;bw=.7;n=Nordic Hamstring Curl
+fx-bw-single-leg-rdl;ha;gl!,co;hi;bodyweight;C;10-15;60;3-1-1-0;1;0;Stand on one leg, hips square/Hinge until your torso is level/Count reps on each side;uni;n=Bodyweight Single-Leg RDL
+fx-cable-rdl;ha;gl!,lb;hi;cable;C;10-15;90;3-1-1-0;1;0.9;Face the low pulley, bar in hand/Push hips back against the pull/Stand tall and squeeze;start=15;n=Cable Romanian Deadlift
+fx-cable-leg-curl;ha;;is;cable;I;10-15;60;3-0-1-1;1;0.22;Ankle cuff on a low pulley/Curl your heel without moving the thigh/Count reps on each side;uni;start=5;n=Cable Leg Curl
+
+## glutes
+Barbell_Deadlift;gl;ha!,lb!,ub,fo;hi;barbell;C;4-6;180;2-1-1-1;1;2.4;Bar over mid foot, shins close/Take the slack out, chest up/Push the floor away, lock with hips;start=40;n=Deadlift
+Sumo_Deadlift;gl;qu!,ha,lb;hi;barbell;C;4-6;180;2-1-1-1;2;2.4;Wide stance, toes turned out/Hips close to the bar/Push knees out as you stand;start=40
+Trap_Bar_Deadlift;gl;qu!,ha,ub,fo;hi;barbell;C;5-8;180;2-1-1-1;2;2.5;Stand in the centre of the bar/Hips below shoulders, back flat/Push the floor away;start=40
+Barbell_Hip_Thrust;gl;ha;hi;barbell;C;8-12;105;2-1-1-2;1;2.4;Shoulder blades on the bench/Chin tucked, ribs down/Squeeze until hips are level;start=30
+Barbell_Glute_Bridge;gl;ha;hi;barbell;C;8-12;90;2-1-1-2;2;2.4;Lie flat, bar over your hips/Push through your heels/Pause at the top;start=30
+Pull_Through;gl;ha!;hi;cable;C;10-15;75;3-1-1-1;1;0.9;Face away from the low pulley/Push hips back, rope between legs/Snap hips through and squeeze;start=15;n=Cable Pull-Through
+One-Legged_Cable_Kickback;gl;ha;is;cable;I;12-15;60;2-0-1-2;1;0.25;Ankle cuff on a low pulley/Drive your heel back, hips square/Count reps on each side;uni;start=5;n=Cable Glute Kickback
+Dumbbell_Rear_Lunge;gl;qu!,ha;lu;dumbbell;C;8-12;90;2-1-1-0;1;0.5;Step back softly/Front heel stays planted/Count reps on each side;uni;start=7.5;n=Dumbbell Reverse Lunge
+Dumbbell_Step_Ups;gl;qu!;lu;dumbbell;C;8-12;90;2-0-1-1;1;0.48;Use a box near knee height/Push through the top foot only/Count reps on each side;uni;start=7.5;n=Dumbbell Step-Up
+Plie_Dumbbell_Squat;gl;qu!;sq;dumbbell;C;10-15;90;3-1-1-0;2;0.7;Wide stance, toes turned out/Knees follow your toes/Stay upright as you sink;start=10;n=Sumo Goblet Squat
+fx-db-hip-thrust;gl;ha;hi;dumbbell;C;10-15;75;2-1-1-2;1;0.8;Shoulder blades on a bench/One dumbbell across your hips/Squeeze until hips are level;start=15;n=Dumbbell Hip Thrust
+One-Arm_Kettlebell_Swings;gl;ha!,co;hi;kettlebell;C;12-20;75;1-0-1-0;3;0.45;Hinge, do not squat/Snap the hips to float the bell/Count reps on each side;uni;start=10;n=One-Arm Kettlebell Swing
+Thigh_Abductor;gl;;is;machine;I;12-20;60;2-1-1-1;2;1.2;Sit tall against the pad/Push knees apart and pause/Return without letting it drop;start=20;n=Hip Abduction Machine
+Smith_Machine_Hip_Raise;gl;ha;hi;machine;C;10-15;75;2-1-1-2;3;1.2;Lie under the bar with a pad/Lift hips straight up/Pause at the top;n=Smith Hip Raise
+Single_Leg_Glute_Bridge;gl;ha!;hi;bodyweight;C;10-20;60;2-1-1-2;1;0;One foot down, one leg long/Lift hips level, do not twist/Count reps on each side;uni
+Butt_Lift_Bridge;gl;ha;hi;bodyweight;C;15-25;45;2-1-1-2;2;0;Heels close to your hips/Lift until your body is straight/Squeeze for two seconds;n=Glute Bridge
+v4-reverse-lunge;gl;qu!;lu;bodyweight;C;10-20;75;2-1-1-0;1;1.4;Step back softly/Front heel stays planted/Count reps on each side;bw=.8;uni;n=Reverse Lunge
+Step-up_with_Knee_Raise;gl;qu!,co;lu;bodyweight;C;10-20;60;2-0-1-1;2;1.4;Use a stable step/Push through the top foot only/Count reps on each side;bw=.85;uni;n=Step-Up with Knee Raise
+Glute_Kickback;gl;ha;is;bodyweight;I;12-25;45;2-0-1-2;3;0;On all fours, back flat/Push your heel to the ceiling/Count reps on each side;uni
+Monster_Walk;gl;;is;band;I;12-20;45;1-1-1-0;3;0;Band around your legs, knees soft/Step wide and stay low/Count steps on each side;uni
+
+## calves
+Standing_Calf_Raises;ca;;is;machine;I;8-15;60;3-1-1-2;1;2;Balls of the feet on the edge/Drop heels into a full stretch/Pause at the top;start=30;n=Standing Calf Raise
+Seated_Calf_Raise;ca;;is;machine;I;12-20;60;3-1-1-2;1;1.1;Pad snug on your lower thighs/Let heels sink fully/Hold the top squeeze;start=20
+Calf_Press_On_The_Leg_Press_Machine;ca;;is;machine;I;10-20;60;3-1-1-2;2;2.6;Toes on the low edge of the plate/Keep knees softly bent/Push through your big toes;start=40;n=Leg Press Calf Raise
+Standing_Barbell_Calf_Raise;ca;;is;barbell;I;10-15;60;3-1-1-2;2;1.5;Stand on a low stable block/Rise straight up/Lower for three seconds;start=20;n=Barbell Calf Raise
+Standing_Dumbbell_Calf_Raise;ca;;is;dumbbell;I;10-20;60;3-1-1-2;1;0.6;Stand on a low stable block/Drop heels below the edge/Pause at the top;start=10;n=Dumbbell Calf Raise
+Dumbbell_Seated_One-Leg_Calf_Raise;ca;;is;dumbbell;I;12-20;45;3-1-1-2;1;0.4;Rest the weight on your knee/Let your heel sink/Count reps on each side;uni;start=10;n=Seated One-Leg Calf Raise
+Calf_Raises_-_With_Bands;ca;;is;band;I;15-25;45;2-1-1-2;3;0;Band under the balls of your feet/Rise as high as you can/Lower slowly;n=Band Calf Raise
+v4-single-leg-calf-raise;ca;;is;bodyweight;I;8-20;45;3-1-1-2;1;1.55;Hold a wall for balance/Drop your heel off a step/Count reps on each side;bw=1;uni;n=Single-Leg Calf Raise
+v4-bw-calf-raise;ca;;is;bodyweight;I;15-30;45;2-1-1-2;1;0;Stand on a step edge/Rise as high as you can/Lower below the edge slowly;n=Bodyweight Calf Raise
+fx-cable-calf-raise;ca;;is;cable;I;12-20;45;3-1-1-2;1;1;Hold a low bar, toes on a block/Rise straight up/Lower below the edge slowly;start=20;n=Cable Calf Raise
+
+## core
+Cable_Crunch;co;;co;cable;I;10-15;60;2-1-1-1;1;0.75;Kneel with the rope by your ears/Curl ribs toward your hips/Keep hips still;start=15
+Pallof_Press;co;;co;cable;I;10-15;45;2-2-1-0;1;0.3;Stand side-on to the pulley/Press out and resist the twist/Count reps on each side;uni;start=5
+Standing_Cable_Wood_Chop;co;;co;cable;I;10-15;45;2-0-1-1;2;0.35;Turn from your upper back and hips/Pull across your body/Count reps on each side;uni;start=5;n=Cable Wood Chop
+Cable_Reverse_Crunch;co;;co;cable;I;10-15;45;2-1-1-1;3;0.35;Low cable attached to your ankles/Curl hips off the floor/Lower slowly;start=5
+Ab_Crunch_Machine;co;;co;machine;I;10-15;60;2-1-1-1;1;0.85;Set the pads at chest height/Curl your ribs to your hips/Return slowly;start=15;n=Machine Crunch
+Ab_Roller;co;mb;co;other;I;6-15;75;3-1-1-0;2;0;Start on your knees/Roll out without sagging/Pull back with your abs;n=Ab Wheel Rollout
+Barbell_Ab_Rollout_-_On_Knees;co;mb;co;barbell;I;6-15;75;3-1-1-0;3;0;Kneel behind a bar with round plates/Roll out with ribs tucked/Pull back with your abs;n=Barbell Rollout
+Dumbbell_Side_Bend;co;;co;dumbbell;I;12-15;45;2-1-1-0;1;0.4;Hold one weight at your side/Bend straight sideways/Count reps on each side;uni;start=10
+fx-weighted-crunch;co;;co;dumbbell;I;12-20;45;2-1-1-1;1;0.35;Hold a dumbbell on your chest/Curl ribs toward hips/Lower slowly;start=5;n=Dumbbell Crunch
+Hanging_Leg_Raise;co;fo;co;bodyweight;I;6-15;75;2-1-1-1;1;0;Hang still from a secure bar/Curl your hips up, not just legs/Lower without swinging;bar
+Plank;co;;co;bodyweight;I;30-60;45;0-0-0-0;1;0;Elbows under your shoulders/Squeeze glutes, tuck ribs/Breathe, keep hips level;sec
+Side_Bridge;co;;co;bodyweight;I;20-45;45;0-0-0-0;1;0;Elbow under your shoulder/Lift hips into a straight line/Time each side;sec;uni;n=Side Plank
+Dead_Bug;co;;co;bodyweight;I;8-15;45;2-1-1-0;1;0;Press your low back into the floor/Lower opposite arm and leg/Count reps on each side;uni
+Reverse_Crunch;co;;co;bodyweight;I;10-20;45;2-1-1-0;1;0;Knees bent, hands by your sides/Curl hips off the floor/Lower slowly, no momentum
+Russian_Twist;co;;co;bodyweight;I;16-30;45;1-0-1-0;2;0;Lean back with a long spine/Turn your ribs, not just arms/Count every touch
+Mountain_Climbers;co;qu;co;bodyweight;I;20-40;45;1-0-1-0;2;0;Hands under shoulders/Drive knees in, hips low/Count every step;n=Mountain Climber
+Crunches;co;;co;bodyweight;I;15-25;45;2-1-1-0;2;0;Low back stays on the floor/Curl ribs toward hips/Do not pull on your neck;n=Crunch
+v4-side-plank-lift;co;gl;co;bodyweight;I;10-20;45;2-0-1-1;2;0;Elbow under your shoulder, feet stacked/Lift and lower your hips smoothly/Count reps on each side;uni;n=Side Plank Hip Lift

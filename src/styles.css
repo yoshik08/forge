@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/oxanium';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/jetbrains-mono';
+
+@theme {
+  --color-void: #06080e;
+  --color-deep: #0a0f19;
+  --color-glass: rgb(15 24 39 / 0.66);
+  --color-raise: rgb(33 50 74 / 0.5);
+  --color-line: rgb(0 229 255 / 0.2);
+  --color-hair: rgb(150 190 220 / 0.14);
+  --color-cyan: #00e5ff;
+  --color-violet: #7c3aed;
+  --color-violet-lit: #b394ff;
+  --color-crimson: #ff2a5f;
+  --color-crimson-lit: #ff7d9d;
+  --color-ink: #e9f5fb;
+  --color-dim: #97abbd;
+  --font-display: 'Oxanium Variable', ui-sans-serif, sans-serif;
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+@layer base {
+  html { background: var(--color-void); color: var(--color-ink); -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100dvh; font-family: var(--font-sans); overscroll-behavior-y: none;
+    background:
+      radial-gradient(120% 60vh at 50% -12vh, rgb(0 229 255 / 0.1), transparent 70%),
+      var(--color-void);
+    background-attachment: fixed;
+  }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 2px; }
+  ::selection { background: rgb(0 229 255 / 0.3); }
+  input[type='number']::-webkit-inner-spin-button { appearance: none; }
+  input[type='number'] { appearance: textfield; }
+}
+
+@layer components {
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+
+  /* The System window: frosted panel, hairline glow, bright corner ticks. */
+  .sys {
+    --tick: var(--color-cyan);
+    --edge: var(--color-line);
+    position: relative; background: var(--color-glass); border: 1px solid var(--edge);
+    backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 0 22px -8px color-mix(in srgb, var(--tick) 45%, transparent), inset 0 0 34px -22px var(--tick);
+  }
+  .sys::before, .sys::after {
+    content: ''; position: absolute; width: 12px; height: 12px; pointer-events: none; border: 2px solid var(--tick);
+  }
+  .sys::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+  .sys::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+  .sys-violet { --tick: var(--color-violet-lit); --edge: rgb(124 58 237 / 0.5); }
+  .sys-crimson { --tick: var(--color-crimson); --edge: rgb(255 42 95 / 0.42); }
+  .sys-quiet { --tick: transparent; --edge: var(--color-hair); box-shadow: none; }
+
+  /* Title plate that sits on the window's top edge, like a game dialog. */
+  .plate {
+    display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.2rem 0.75rem; font-family: var(--font-display);
+    font-weight: 600; font-size: 0.8rem; color: var(--color-cyan); background: #08131d; border: 1px solid rgb(0 229 255 / 0.45);
+    text-shadow: 0 0 12px rgb(0 229 255 / 0.6);
+  }
+  .plate-crimson { color: var(--color-crimson-lit); background: #1a0911; border-color: rgb(255 42 95 / 0.55); text-shadow: 0 0 12px rgb(255 42 95 / 0.6); }
+  .plate-violet { color: var(--color-violet-lit); background: #120b21; border-color: rgb(124 58 237 / 0.7); text-shadow: 0 0 12px rgb(124 58 237 / 0.8); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0 1rem;
+    font-weight: 600; font-size: 0.95rem; border: 1px solid var(--color-hair); background: var(--color-raise);
+    transition: transform 0.12s, background-color 0.15s, border-color 0.15s;
+  }
+  .btn:hover { border-color: rgb(0 229 255 / 0.5); }
+  .btn:active { transform: scale(0.97); background: rgb(0 229 255 / 0.18); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn-go {
+    background: var(--color-cyan); border-color: var(--color-cyan); color: #021016; font-family: var(--font-display); font-weight: 700;
+    box-shadow: 0 0 26px -6px rgb(0 229 255 / 0.75);
+  }
+  .btn-go:hover { background: #5cf0ff; }
+  .btn-go:active { background: #9ff6ff; }
+  .btn-bare { background: transparent; border-color: transparent; }
+  .btn-red { background: rgb(255 42 95 / 0.14); border-color: rgb(255 42 95 / 0.5); }
+  .chip { display: inline-flex; align-items: center; min-height: 36px; padding: 0 0.75rem; font-size: 0.85rem; font-weight: 550; border: 1px solid var(--color-hair); background: transparent; color: var(--color-dim); white-space: nowrap; }
+  .chip[aria-pressed='true'], .chip[aria-checked='true'] { color: var(--color-ink); border-color: var(--color-cyan); background: rgb(0 229 255 / 0.13); }
+
+  .scan::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 60;
+    background: repeating-linear-gradient(0deg, rgb(160 220 255 / 0.028) 0 1px, transparent 1px 3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@media (prefers-reduced-transparency: reduce) { .sys { background: #0c1422; backdrop-filter: none; } }
