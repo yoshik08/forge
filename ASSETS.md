@@ -5,7 +5,7 @@ Every external asset in FORGE, where it came from and under what terms. Nothing 
 | Asset | Where it is used | Source | Licence |
 |---|---|---|---|
 | Exercise names, levels, step-by-step text (213 of 237 exercises) | `src/data/exercises.json`, `src/data/steps.json` | [yuhonas/free-exercise-db](https://github.com/yuhonas/free-exercise-db), `dist/exercises.json`, SHA-256 `92bc8e1d…b38dc248`, fetched 2027-01-01 | The Unlicense |
-| 2D muscle map | `src/data/bodymap.json` | FORGE v4's `anatomy.js` artwork, (c) 2022 ELABBASSI Hicham | MIT, text in `licenses/muscle-map-MIT.txt` |
+| 2D muscle map | `src/data/bodymap.json` | FORGE v4's muscle-map artwork (`desktop/assets.js` at commit `6d667eb`), (c) 2022 ELABBASSI Hicham | MIT, text in `licenses/muscle-map-MIT.txt` |
 | Body mesh, muscle growth shapes, body proportions, skeleton, skin weights | `public/avatar/*.bin` | [MakeHuman](https://github.com/makehumancommunity/makehuman) core assets at commit `a8bc2d54`: `base.obj`, macro targets, `default.mhskel`, `default_weights.mhw` | CC0 1.0. Its LICENSE.md puts "any data contributing to the graphical output" under CC0, and both rig files state `"license": "CC0"` |
 | Hair, coat, boots, 15 muscle masks, 27-bone rig, form animations, shaders | `tools/avatar`, `src/three` | Made for FORGE | Same as this repo |
 | Food macros (28 foods) | `src/data/foods.json` | U.S. Department of Agriculture, Agricultural Research Service. [FoodData Central](https://fdc.nal.usda.gov/): SR Legacy (April 2018), FNDDS (October 2024), Branded Foods (October 2026). Each food keeps its FDC id | Public domain, CC0 1.0 |

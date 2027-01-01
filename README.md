@@ -43,6 +43,7 @@ Every XP, rank and stat formula is in [docs/PROGRESSION.md](docs/PROGRESSION.md)
 - `src/three`: the rig, inverse kinematics, shaders and ten lift animations. Loaded only when needed.
 - `src/store`: Zustand state saved to IndexedDB, plus backup and import.
 - `src/pages`, `src/ui`: React and Tailwind.
-- `desktop/`: the older v4 Windows and iOS wrappers. Not part of v5.
+
+The older v4 desktop app was removed. Its last version is in git history at commit `6d667eb`, under `desktop/`.
 
 The avatar is rebuilt with `tools/avatar/build_avatar.py` and the food data with `tools/import-foods.py`. Sources and licences are in [ASSETS.md](ASSETS.md). FORGE gives general training information, not medical advice.
