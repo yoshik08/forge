@@ -70,7 +70,7 @@ Going from level `n` to `n + 1` costs `150 + 50 x n` XP. A typical full session 
 | STR | Average strength mark of chest, mid back, front delts, quads, hamstrings and glutes |
 | END | Average weekly-volume mark of all 15 muscles |
 | AGI | Half core volume, half weeks trained out of the last 8. FORGE does not log mobility work, so it is not counted |
-| VIT | Half recovery (muscles given 46+ hours between hard sessions, last 14 days), half nutrition (days on target, last 7) |
+| VIT | Half recovery (muscles given 46+ hours between hard sessions, last 14 days), half nutrition (days on target, last 7). On target means eaten calories within 10% and at least 90% of the protein |
 | DISC | Half streak (full at 12 quests), half quests finished against scheduled, last 28 days |
 
 ## Streak and Penalty Quest

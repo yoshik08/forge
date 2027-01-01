@@ -2,6 +2,7 @@ import { Component, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { exportText, saveFile } from './store/backup';
+import './lib/install';
 import './styles.css';
 
 /** Last line of defence: the log is already saved, so offer a reload and a way to keep a copy. */

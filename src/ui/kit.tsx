@@ -28,7 +28,7 @@ export function Bar({ value, max = 1, color = 'var(--color-cyan)', label, height
 }
 
 /** Hold to repeat, tap the number to type it. */
-export function Stepper({ label, unit, value, step, min = 0, max = 999, onChange }: { label: string; unit: string; value: number; step: number; min?: number; max?: number; onChange: (n: number) => void }) {
+export function Stepper({ label, unit, value, step, min = 0, max = 999, onChange, small }: { label: string; unit: string; value: number; step: number; min?: number; max?: number; onChange: (n: number) => void; small?: boolean }) {
   const [draft, setDraft] = useState<string | null>(null);
   const live = useRef(value);
   live.current = value;
@@ -61,7 +61,7 @@ export function Stepper({ label, unit, value, step, min = 0, max = 999, onChange
     <div role="group" aria-label={label} className="min-w-0 flex-1">
       <label className="relative flex h-16 items-baseline justify-center gap-1 overflow-hidden">
         <span className="sr-only">{label}, {unit}</span>
-        <input className="num w-full bg-transparent pt-2 text-center text-[2.6rem] leading-none font-semibold outline-none focus:text-cyan" inputMode="decimal" enterKeyHint="done"
+        <input className={cx('num w-full bg-transparent pt-2 text-center leading-none font-semibold outline-none focus:text-cyan', small ? 'text-3xl' : 'text-[2.6rem]')} inputMode="decimal" enterKeyHint="done"
           value={draft ?? String(value)} onFocus={(e) => { setDraft(String(value)); const t = e.currentTarget; requestAnimationFrame(() => t.select()); }}
           onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
       </label>

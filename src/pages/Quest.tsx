@@ -8,7 +8,7 @@ import { blockIndex, nextSession, perBlock, weekInBlock } from '../engine/plan';
 import { estimateMinutes, itemDone, questDone, setsDone, setsPlanned, tonnage, upcoming, warmup } from '../engine/session';
 import type { Item, Session, SetLog } from '../engine/types';
 import { buzz, chime } from '../lib/feedback';
-import { kgText, useToday } from '../lib/hooks';
+import { kgText, useToday, useWakeLock } from '../lib/hooks';
 import { todayState, totalXp, useForge } from '../store/store';
 import { ExerciseSheet, muscleLine } from '../ui/ExerciseSheet';
 import { Icon } from '../ui/icons';
@@ -112,6 +112,8 @@ function ActiveQuest({ session }: { session: Session }) {
   const done = setsDone(session), planned = setsPlanned(session), all = questDone(session);
   // Finishing an exercise moves on to the next open one.
   useEffect(() => { if (chosen !== null && itemDone(session.items[chosen]!)) setChosen(null); }, [done]); // eslint-disable-line
+  // Once the first set is logged, the phone stays awake between sets.
+  useWakeLock(done > 0 && !all);
   const end = () => { finish(); chime('clear'); buzz([30, 40, 30, 40, 90]); setEnding(false); };
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start lg:gap-8">

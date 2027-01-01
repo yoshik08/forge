@@ -8,7 +8,7 @@ import { setsDone, tonnage } from '../engine/session';
 import { MUSCLES, MUSCLE_NAME, type Muscle } from '../engine/types';
 import { lastWeek } from '../engine/volume';
 import { kgText, useNow, useToday } from '../lib/hooks';
-import { totalXp, useForge } from '../store/store';
+import { nutritionShare, totalXp, useForge } from '../store/store';
 import { RANK_COLORS } from '../three/looks';
 import { Avatar } from '../ui/Avatar';
 import { Bar, Panel, Segmented, Sheet, cx } from '../ui/kit';
@@ -34,7 +34,7 @@ export function HunterPage() {
   const muscleRank = useMemo(() => Object.fromEntries(MUSCLES.map((m) => [m, scores[m].rank])) as Record<Muscle, number>, [scores]);
   const fatigue = useMemo(() => Object.fromEntries(MUSCLES.map((m) => [m, fatigueState(load[m])])) as Record<Muscle, Fatigue>, [load]);
   const lv = levelFor(xp), overall = lv.rank, nextRank = HUNTER_RANK_AT[overall + 1];
-  const stats = useMemo(() => hunterStats({ scores, history, plan, streak: streak ?? newStreak(day), today: day, nutrition: 0, body }), [scores, history, plan, streak, day, body]);
+  const stats = useMemo(() => hunterStats({ scores, history, plan, streak: streak ?? newStreak(day), today: day, nutrition: nutritionShare(useForge.getState(), day), body }), [scores, history, plan, streak, day, body]);
   const recent = [...history].reverse().slice(0, 12), shown = history.find((h) => h.id === openSession);
   const choose = (m: Muscle) => { setPick(m === pick ? null : m); setMode('anatomy'); };
   const sel = pick ? scores[pick] : null;
@@ -72,16 +72,16 @@ export function HunterPage() {
         <Panel title={`Level ${lv.level}`} tone={overall >= 5 ? 'violet' : 'cyan'}>
           <div className="flex justify-between text-sm"><span className="num"><span className="text-ink">{lv.into.toLocaleString()}</span><span className="text-dim">/{lv.need.toLocaleString()} XP</span></span>{nextRank && <span className="text-dim">{rankName(overall + 1)} at level <span className="num">{nextRank}</span></span>}</div>
           <div className="mt-2"><Bar value={lv.into} max={lv.need} color={overall >= 5 ? 'var(--color-violet)' : undefined} label="Progress to next level" /></div>
-          <dl className="mt-5 space-y-3">
+          <ul className="mt-5 space-y-3">
             {(Object.keys(STAT_INFO) as (keyof Stats)[]).map((k) => (
-              <div key={k} className="grid grid-cols-[3.2rem_1fr_2rem] items-center gap-x-3">
-                <dt className="font-display font-bold">{k}</dt>
+              <li key={k} className="grid grid-cols-[3.2rem_1fr_2rem] items-center gap-x-3">
+                <span className="font-display font-bold">{k}</span>
                 <Bar value={stats[k]} max={100} label={k} height={10} />
-                <dd className="num text-right font-semibold">{stats[k]}</dd>
-                <dd className="col-span-2 col-start-2 mt-0.5 text-xs text-dim">{STAT_INFO[k]}</dd>
-              </div>
+                <span className="num text-right font-semibold">{stats[k]}</span>
+                <span className="col-span-2 col-start-2 mt-0.5 text-xs text-dim">{STAT_INFO[k]}</span>
+              </li>
             ))}
-          </dl>
+          </ul>
         </Panel>
         <Panel title="Muscles" tone="quiet">
           <p className="mb-3 text-sm text-dim">Sets in the last 7 days against this block's plan. Helpers count half.</p>

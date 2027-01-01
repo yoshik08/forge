@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { getEx } from '../engine/catalog';
 import { today, WEEKDAYS } from '../engine/dates';
 import { GOAL_NAME, KIT_NAME, LEVEL_NAME } from '../engine/types';
 import { buzz, chime } from '../lib/feedback';
 import { exportText, importText, saveFile } from '../store/backup';
+import { canInstall, install, isInstalled, onInstallChange } from '../lib/install';
 import { useForge } from '../store/store';
 import { Icon } from '../ui/icons';
 import { Panel, Segmented, Sheet, Toggle } from '../ui/kit';
@@ -12,9 +13,12 @@ export function SystemPage({ onRedo }: { onRedo: () => void }) {
   const s = useForge();
   const file = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<string | null>(null), [ask, setAsk] = useState<'redo' | 'reset' | null>(null);
+  const installable = useSyncExternalStore(onInstallChange, canInstall);
   const p = s.profile!, plan = s.plan!;
   const flip = (d: number) => s.setDays(plan.trainDays.includes(d) ? plan.trainDays.filter((x) => x !== d) : [...plan.trainDays, d]);
   return (
+    <div>
+    <h1 className="mb-6 text-4xl leading-none font-semibold lg:text-5xl">System</h1>
     <div className="grid gap-8 lg:grid-cols-2">
       <div className="space-y-8">
         <Panel title="Training plan">
@@ -47,6 +51,13 @@ export function SystemPage({ onRedo }: { onRedo: () => void }) {
           <Segmented label="3D view" value={s.settings.view3d} onChange={(view3d) => s.patchSettings({ view3d })} options={[['auto', 'Auto'], ['on', 'Always'], ['off', 'Off']]} />
           <p className="mt-2 text-sm text-dim">Auto switches to a flat muscle map on slow devices.</p>
         </Panel>
+        {!isInstalled() && (
+          <Panel title="Install" tone="quiet">
+            <p className="text-dim">FORGE runs full screen and works with no signal once it is on your home screen.</p>
+            {installable ? <button type="button" className="btn btn-go mt-3 w-full" onClick={() => void install()}>Install FORGE</button>
+              : <p className="mt-2">iPhone: open in Safari, tap Share, then Add to Home Screen. Android and desktop: use Install in the browser menu.</p>}
+          </Panel>
+        )}
         <Panel title="Your data" tone="quiet">
           <p className="text-dim">Everything stays on this device. Save a backup now and then, because clearing browser data deletes it.</p>
           <div className="mt-4 grid grid-cols-2 gap-2">
@@ -72,6 +83,7 @@ export function SystemPage({ onRedo }: { onRedo: () => void }) {
         <p>This deletes your plan, history and settings from this device. There is no undo unless you have a backup.</p>
         <div className="mt-5 flex gap-2"><button type="button" className="btn flex-1" onClick={() => setAsk(null)}>Keep my data</button><button type="button" className="btn btn-red flex-1" onClick={() => { setAsk(null); s.reset(); }}>Erase</button></div>
       </Sheet>
+    </div>
     </div>
   );
 }

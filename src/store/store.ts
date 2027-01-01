@@ -4,6 +4,10 @@ import { findEx, getEx } from '../engine/catalog';
 import { today, weekday } from '../engine/dates';
 import { readV4, type V4Result } from '../engine/importV4';
 import { nextTarget, type Context } from '../engine/overload';
+import { addDays } from '../engine/dates';
+import { addM, cheapestDay, macrosOf, planDay, ZERO, type DietType, type PlannedMeal, type Portion } from '../engine/diet';
+import { dailyTargets, type Macros, type Targets } from '../engine/macros';
+import type { Slot } from '../data/meals';
 import { createPlan, withCurrentBlock } from '../engine/plan';
 import { AURAS, clearGates, refreshGates, type AuraId, type Gate, type GateContext } from '../engine/gates';
 import { extendStreak, levelFor, newStreak, pastSets, repairStreak, sessionPrs, sessionXp, setPr, settleStreak, type Streak } from '../engine/progress';
@@ -17,7 +21,11 @@ import { idbStorage, onOtherTab } from './storage';
 export interface Rest { until: number; total: number; label: string }
 export interface Settings { sound: boolean; haptics: boolean; scanlines: boolean; view3d: View3D; build: 'male' | 'female' }
 
+export interface FuelDay { target: Macros; training: boolean; meals: PlannedMeal[]; eaten: Slot[]; extra: Portion[]; water: number }
+export interface Fuel { type: DietType | null; /** Rupees a day, or null for no limit. */ budget: number | null; perWeek: boolean; prices: Record<string, number>; days: Record<string, FuelDay> }
+
 export interface Data {
+  fuel: Fuel;
   profile: Profile | null;
   plan: Plan | null;
   active: Session | null;
@@ -55,6 +63,14 @@ export interface Actions {
   setRest: (r: Rest | null) => void;
   nudgeRest: (seconds: number) => void;
   setDays: (days: number[]) => void;
+  setBody: (b: BodyStats) => void;
+  setFuel: (f: Partial<Pick<Fuel, 'type' | 'budget' | 'perWeek'>>) => void;
+  setPrice: (food: string, rs: number | null) => void;
+  toggleEaten: (slot: Slot) => void;
+  swapMeal: (meal: PlannedMeal) => void;
+  addWater: (ml: number) => void;
+  addFood: (p: Portion) => void;
+  removeFood: (i: number) => void;
   unban: (ex: string) => void;
   patchSettings: (s: Partial<Settings>) => void;
   importV4: (r: V4Result) => number;
@@ -64,6 +80,7 @@ export interface Actions {
 export type Store = Data & Actions;
 
 const blank = (): Data => ({
+  fuel: { type: null, budget: null, perWeek: false, prices: {}, days: {} },
   profile: null, plan: null, active: null, history: [], rest: null, body: {},
   settings: { sound: false, haptics: true, scanlines: true, view3d: 'auto', build: 'male' },
   streak: null, gates: [], auras: ['ember'], aura: 'ember', titles: [], title: null, penaltyAt: null, v4: null, v4Note: null,
@@ -75,13 +92,45 @@ const seed = () => Math.random().toString(36).slice(2, 8);
 const ctx = (s: Data): Context => ({ level: s.profile?.level ?? 'beginner', body: s.body, today: today() });
 const byDate = (a: Session, b: Session) => (a.finishedAt ?? 0) - (b.finishedAt ?? 0);
 
+export const fullBody = (b: BodyStats): Required<BodyStats> | null => (b.kg && b.cm && b.age && b.sex ? { kg: b.kg, cm: b.cm, age: b.age, sex: b.sex } : null);
+export function targetsOf(s: Pick<Data, 'body' | 'profile'>): Targets | null {
+  const b = fullBody(s.body);
+  return b && s.profile ? dailyTargets(b, s.profile.goal, s.profile.days) : null;
+}
+export const eatenOf = (d: FuelDay): Macros => addM(d.meals.filter((m) => d.eaten.includes(m.slot)).reduce((t, m) => addM(t, macrosOf(m.items)), ZERO), macrosOf(d.extra));
+/** Days on target: calories within 10% and at least 90% of the protein. */
+const onTarget = (d: FuelDay): boolean => { const e = eatenOf(d); return Math.abs(e.k / d.target.k - 1) <= 0.1 && e.p >= d.target.p * 0.9; };
+export const nutritionShare = (s: Data, day = today()): number => Array.from({ length: 7 }, (_, i) => s.fuel.days[addDays(day, -i)]).filter((d) => d && onTarget(d)).length / 7;
+const proteinDays = (s: Data): string[] => Object.entries(s.fuel.days).filter(([, d]) => eatenOf(d).p >= d.target.p * 0.9).map(([k]) => k);
+
+/** Plans meals for today and the next six days. Eaten meals are never touched; `fresh` rebuilds the rest. */
+function planFuel(s: Data, fresh: boolean): Fuel {
+  const t = targetsOf(s), f = s.fuel;
+  if (!t || !f.type || !s.plan) return f;
+  const days = { ...f.days }, now = today();
+  // If the budget cannot reach the targets, plan the cheapest day that does and let the page say so.
+  const floor = new Map<boolean, ReturnType<typeof cheapestDay>>();
+  const lowest = (training: boolean, target: Macros) => { let r = floor.get(training); if (!r) floor.set(training, r = cheapestDay({ target, diet: f.type!, prices: f.prices })); return r; };
+  for (let i = 0; i < 7; i++) {
+    const day = addDays(now, i), old = days[day];
+    if (old && !fresh && old.meals.length) continue;
+    const training = s.plan.trainDays.includes(weekday(day)), target = training ? t.train : t.rest;
+    const locked = old ? old.meals.filter((m) => old.eaten.includes(m.slot)) : [];
+    const recent = [1, 2, 3].map((n) => days[addDays(day, -n)]?.meals.map((m) => m.meal) ?? []);
+    const low = f.budget !== null && !locked.length ? lowest(training, target) : null;
+    const r = low && f.budget !== null && f.budget < low.cost ? low : planDay({ target, diet: f.type, prices: f.prices, seed: `${s.plan.seed}|${day}`, budget: f.budget, recent, locked });
+    days[day] = { target, training, meals: r.meals, eaten: old?.eaten ?? [], extra: old?.extra ?? [], water: old?.water ?? 0 };
+  }
+  return { ...f, days };
+}
+
 const kgOf = (s: Data) => s.body.kg ?? DEFAULT_BODY_KG;
 export const totalXp = (s: Pick<Data, 'history' | 'gates'>): number =>
   s.history.reduce((n, h) => n + (h.xp?.total ?? 0), 0) + s.gates.reduce((n, g) => n + (g.doneAt ? g.xp : 0), 0);
 
 export function gateContext(s: Data, day = today()): GateContext | null {
   if (!s.plan || !s.profile) return null;
-  return { today: day, history: s.history, plan: s.plan, profile: s.profile, body: s.body, scores: muscleScores(s.history, day, s.body), proteinDays: [], hasDiet: false };
+  return { today: day, history: s.history, plan: s.plan, profile: s.profile, body: s.body, scores: muscleScores(s.history, day, s.body), proteinDays: proteinDays(s), hasDiet: !!s.fuel.type && !!targetsOf(s) };
 }
 /** Opens, clears and rewards gates for the given state. */
 function gateStep(s: Data): { patch: Partial<Data>; cleared: Gate[] } {
@@ -146,12 +195,16 @@ export const useForge = create<Store>()(
     (set, get) => {
       const patchItem = (i: number, fn: (it: Session['items'][number]) => Session['items'][number]) =>
         set((s) => (s.active ? { active: { ...s.active, items: s.active.items.map((x, n) => (n === i ? fn(x) : x)) } } : s));
+      const patchDay = (fn: (d: FuelDay) => FuelDay) => set((s) => { const k = today(), d = s.fuel.days[k]; return d ? { fuel: { ...s.fuel, days: { ...s.fuel.days, [k]: fn(d) } } } : s; });
+      /** Eating can clear a gate too. */
+      const gates = () => { const s = get(), g = gateStep(s), next = { ...s, ...g.patch }; set(g.patch); if (g.cleared.length) announce(s, next, g.cleared); };
       return {
         ...blank(),
         onboard: (profile) => {
           const plan = createPlan(profile, today(), seed(), get().plan?.banned ?? []);
           const old = get().streak;
           set({ profile, plan, active: null, rest: null, streak: { ...newStreak(today()), count: old?.count ?? 0, best: old?.best ?? 0 } });
+          set((s) => ({ fuel: planFuel(s, true) }));
           get().openToday();
         },
         openToday: (force = false) => {
@@ -174,6 +227,7 @@ export const useForge = create<Store>()(
               if (history !== c.history || streak !== c.streak || g.cleared.length || JSON.stringify(g.patch.gates) !== JSON.stringify(c.gates)) set({ history, streak, ...g.patch });
             }
           }
+          if (get().fuel.type) { const fuel = planFuel(get(), false); if (Object.keys(fuel.days).length !== Object.keys(get().fuel.days).length) set({ fuel }); }
           const now = get();
           if (!force && todayState(now, day) !== 'quest') return;
           if (now.profile && now.plan) set({ active: createQuest(now.plan, now.profile, now.history, ctx(now)) });
@@ -235,7 +289,18 @@ export const useForge = create<Store>()(
           const until = s.rest.until + n * 1000;
           return until <= Date.now() ? { rest: null } : { rest: { ...s.rest, until, total: Math.max(s.rest.total, Math.ceil((until - Date.now()) / 1000)) } };
         }),
-        setDays: (days) => { set((s) => (s.plan && days.length ? { plan: { ...s.plan, trainDays: [...days].sort() } } : s)); get().openToday(); },
+        setDays: (days) => { set((s) => (s.plan && days.length ? { plan: { ...s.plan, trainDays: [...days].sort() } } : s)); set((s) => ({ fuel: planFuel(s, true) })); get().openToday(); },
+        setBody: (b) => { set((s) => ({ body: { ...s.body, ...b } })); set((s) => ({ fuel: planFuel(s, true) })); },
+        setFuel: (f) => { set((s) => ({ fuel: { ...s.fuel, ...f } })); if ('type' in f || 'budget' in f) set((s) => ({ fuel: planFuel(s, true) })); gates(); },
+        setPrice: (food, rs) => {
+          set((s) => { const prices = { ...s.fuel.prices }; if (rs === null) delete prices[food]; else prices[food] = rs; return { fuel: { ...s.fuel, prices } }; });
+          if (get().fuel.budget !== null) set((s) => ({ fuel: planFuel(s, true) }));
+        },
+        toggleEaten: (slot) => { patchDay((d) => ({ ...d, eaten: d.eaten.includes(slot) ? d.eaten.filter((x) => x !== slot) : [...d.eaten, slot] })); gates(); },
+        swapMeal: (meal) => patchDay((d) => ({ ...d, meals: d.meals.map((m) => (m.slot === meal.slot ? meal : m)) })),
+        addWater: (ml) => patchDay((d) => ({ ...d, water: Math.max(0, d.water + ml) })),
+        addFood: (p) => { patchDay((d) => ({ ...d, extra: [...d.extra, p] })); gates(); },
+        removeFood: (i) => patchDay((d) => ({ ...d, extra: d.extra.filter((_, n) => n !== i) })),
         unban: (ex) => set((s) => (s.plan ? { plan: { ...s.plan, banned: s.plan.banned.filter((x) => x !== ex) } } : s)),
         patchSettings: (p) => set((s) => ({ settings: { ...s.settings, ...p } })),
         importV4: (r) => {
@@ -249,9 +314,12 @@ export const useForge = create<Store>()(
             next.active = { ...s.active, items: s.active.items.map((i) => ({ ...i, target: nextTarget(getEx(i.ex), i.count, history, c) })) };
           }
           set(next);
+          // Open gates were chosen without this history, so pick them again.
+          const now = get();
+          set(gateStep({ ...now, gates: now.gates.filter((g) => g.doneAt) }).patch);
           return fresh.length;
         },
-        replaceAll: (d) => { set({ ...blank(), ...d }); get().openToday(); },
+        replaceAll: (d) => { const b = blank(); set({ ...b, ...d, settings: { ...b.settings, ...d.settings }, fuel: { ...b.fuel, ...d.fuel } }); get().openToday(); },
         reset: () => set(blank()),
       };
     },
@@ -262,7 +330,7 @@ export const useForge = create<Store>()(
       partialize: (s) => Object.fromEntries(DATA_KEYS.map((k) => [k, s[k]])) as unknown as Store,
       merge: (saved, now) => {
         const d = (saved ?? {}) as Partial<Data>;
-        return { ...now, ...d, settings: { ...now.settings, ...d.settings } };
+        return { ...now, ...d, settings: { ...now.settings, ...d.settings }, fuel: { ...now.fuel, ...d.fuel } };
       },
     },
   ),

@@ -1,4 +1,5 @@
 import { findEx } from '../engine/catalog';
+import { FOODS } from '../engine/diet';
 import { readV4 } from '../engine/importV4';
 import { DATA_KEYS, useForge, type Data } from './store';
 
@@ -28,6 +29,11 @@ function validData(d: unknown): d is Data {
     && s.items.every((i) => isObj(i) && typeof i.ex === 'string' && !!findEx(i.ex) && isObj(i.target) && Array.isArray(i.sets)
       && i.sets.every((x) => isObj(x) && typeof x.ex === 'string' && !!findEx(x.ex) && Number.isFinite(x.kg) && Number.isFinite(x.reps)));
   if (!d.history.every(okSession) || (d.active !== null && !okSession(d.active))) return false;
+  if (d.fuel !== undefined) {
+    const f: unknown = d.fuel, okItem = (i: unknown) => isObj(i) && FOODS.some((x) => x.id === i.food) && Number.isFinite(i.g);
+    if (!isObj(f) || !isObj(f.days) || !isObj(f.prices)) return false;
+    if (!Object.values(f.days).every((x) => isObj(x) && isObj(x.target) && Array.isArray(x.eaten) && Array.isArray(x.extra) && x.extra.every(okItem) && Array.isArray(x.meals) && x.meals.every((m) => isObj(m) && Array.isArray(m.items) && m.items.every(okItem)))) return false;
+  }
   if ((d.profile === null) !== (d.plan === null)) return false;
   return d.plan === null || (isObj(d.plan) && Array.isArray(d.plan.blocks) && d.plan.blocks.every((b) => isObj(b) && Array.isArray(b.sessions)
     && b.sessions.every((s) => isObj(s) && Array.isArray(s.slots) && s.slots.every((x) => isObj(x) && typeof x.ex === 'string' && !!findEx(x.ex)))));

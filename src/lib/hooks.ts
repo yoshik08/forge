@@ -13,6 +13,18 @@ export function useNow(on: boolean, ms = 250): number {
   return now;
 }
 
+/** Keeps the screen on while `on` is true, where the browser allows it. */
+export function useWakeLock(on: boolean): void {
+  useEffect(() => {
+    if (!on || !('wakeLock' in navigator)) return;
+    let lock: WakeLockSentinel | null = null, live = true;
+    const take = () => { if (document.visibilityState === 'visible') navigator.wakeLock.request('screen').then((l) => { if (live) lock = l; else void l.release(); }, () => undefined); };
+    take();
+    document.addEventListener('visibilitychange', take);
+    return () => { live = false; document.removeEventListener('visibilitychange', take); void lock?.release(); };
+  }, [on]);
+}
+
 /** The current calendar day. Updates when the app comes back to the front after midnight. */
 export function useToday(): string {
   const [day, setDay] = useState(today);
@@ -25,7 +37,7 @@ export function useToday(): string {
   return day;
 }
 
-const TABS = ['quest', 'hunter', 'gates', 'system'] as const;
+const TABS = ['quest', 'hunter', 'gates', 'fuel', 'system'] as const;
 export type Tab = (typeof TABS)[number];
 const read = (): Tab => { const h = location.hash.slice(2) as Tab; return TABS.includes(h) ? h : 'quest'; };
 const subscribe = (fn: () => void) => { addEventListener('hashchange', fn); return () => removeEventListener('hashchange', fn); };

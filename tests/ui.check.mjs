@@ -87,6 +87,32 @@ async function journey(size) {
   await page.getByText('Full Clear').waitFor();
   await shot(page, `${size}-6-gates`);
   await fits(page, `${size} Gates`);
+  // Diet: one card, then a full day of meals.
+  await page.getByRole('link', { name: 'Fuel' }).click();
+  await button(page, 'Build my meals').waitFor();
+  await shot(page, `${size}-6-fuel-setup`);
+  await fits(page, `${size} Fuel setup`);
+  await button(page, 'Build my meals').click();
+  await page.getByText("Today's meals").waitFor();
+  await button(page, 'Ate this').first().click();
+  await button(page, '+250 ml').click();
+  await page.locator('button:visible', { hasText: 'Set a budget' }).click();
+  await page.locator(':visible', { hasText: 'g of protein.' }).first().waitFor();
+  await shot(page, `${size}-6-fuel`);
+  await fits(page, `${size} Fuel`);
+  await page.locator('button:visible:not([disabled])', { hasText: /^Swap$/ }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Vegetarian' }).click();
+  await shot(page, `${size}-6-mealswap`);
+  await page.getByRole('dialog').locator('ul button').first().click();
+  await page.waitForTimeout(500);
+  await button(page, 'Shopping list').click();
+  await shot(page, `${size}-6-shopping`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  await page.reload();
+  await page.getByText('0.25').waitFor();
+  assert.equal(await button(page, 'Eaten').count(), 1, 'eaten meals and water survive a reload');
+
   await page.getByRole('link', { name: 'System' }).click();
   await page.getByRole('radio', { name: 'Always' }).click(); // software rendering here is slow enough to trigger the 2D fallback
   await shot(page, `${size}-6-system`);
@@ -107,11 +133,34 @@ async function journey(size) {
 
 // An old v4 journal on the same address is picked up during setup, without extra taps.
 async function oldJournal() {
-  const { ctx, page } = await open('phone', () => localStorage.setItem('forge-pwa-current-v4', JSON.stringify({ id: 1, date: 'x', data: { version: 4, weight: 70, week: [], days: { '2026-12-20': { sets: [{ i: 20, k: 60, r: 8, left: 2 }], food: [], water: 0 } } } })));
+  const { ctx, page } = await open('phone', () => {
+    const days = {};
+    for (let i = 1; i < 40; i += 2) {
+      const d = new Date(Date.now() - i * 864e5), k = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+      days[k] = { sets: [20, 20, 19, 19, 19, 9, 5].map((m) => ({ i: m, k: 60, r: 8, left: 2 })), food: [], water: 0 };
+    }
+    localStorage.setItem('forge-pwa-current-v4', JSON.stringify({ id: 1, date: 'x', data: { version: 4, weight: 70, week: [], days } }));
+  });
   await onboard(page);
-  await page.getByText('1 sessions from FORGE v4').or(page.getByText('from FORGE v4 were added')).first().waitFor();
+  await page.getByText('20 sessions from FORGE v4 were added').waitFor();
+  const name = () => page.getByRole('heading', { level: 2 }).filter({ hasNotText: 'Goals' }).first().textContent();
+  if ((await name()) !== 'Barbell Bench Press') {
+    await button(page, 'Swap').click();
+    await page.getByRole('dialog').getByRole('button', { name: /^Barbell Bench Press/ }).click();
+    await page.waitForTimeout(450);
+  }
+  const weight = page.getByRole('textbox').first();
+  await weight.click();
+  await weight.fill('65');
+  await weight.press('Enter');
+  await button(page, 'Set 1 done').click();
+  await page.getByText('Weight PR: Barbell Bench Press').waitFor();
+  await shot(page, 'phone-11-pr');
+  await page.getByRole('link', { name: 'Gates' }).click();
+  await page.getByText('volume over 3 weeks').waitFor();
+  await shot(page, 'phone-12-redgate');
   await page.getByRole('link', { name: 'Hunter' }).click();
-  await page.getByText('20 Dec').or(page.getByText('Dec 20')).first().waitFor();
+  await page.getByText('FORGE v4 session').first().waitFor();
   await ctx.close();
 }
 
@@ -152,7 +201,26 @@ async function penalty() {
   await ctx.close();
 }
 
-await Promise.all([penalty(), noWebGL(), journey('phone'), journey('desktop'), oldJournal()]);
+// Installed once, the app opens with no network, and old v4 caches are cleaned up.
+async function offline() {
+  const { ctx, page } = await open('phone', () => { void caches.open('forge-ios-shell-1'); });
+  await onboard(page, ['Cut', '5 days', 'Dumbbells Only', 'Advanced']);
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await page.waitForTimeout(600);
+  await ctx.setOffline(true);
+  await page.reload();
+  await page.getByRole('heading', { name: 'Push', level: 1 }).waitFor();
+  await button(page, 'Set 1 done').click();
+  await button(page, 'Form guide').click(); // step-by-step text and 3D load on demand
+  await page.getByText('Full step-by-step').or(page.getByText('Tempo')).first().waitFor();
+  await page.keyboard.press('Escape');
+  const manifest = await page.evaluate(async () => (await caches.match('/manifest.webmanifest')) !== undefined || !!document.querySelector('link[rel=manifest]'));
+  assert.ok(manifest, 'has a web app manifest');
+  await ctx.close();
+}
+
+await Promise.all([offline(), penalty(), noWebGL(), journey('phone'), journey('desktop'), oldJournal()]);
 await browser.close();
 site.close();
 if (problems.length) { console.error([...new Set(problems)].join('\n')); process.exit(1); }

@@ -1,11 +1,8 @@
 import { MotionConfig, motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { goTab, useTab, type Tab } from './lib/hooks';
-import { GatesPage } from './pages/Gates';
-import { HunterPage } from './pages/Hunter';
 import { Onboarding } from './pages/Onboarding';
 import { QuestPage } from './pages/Quest';
-import { SystemPage } from './pages/System';
 import { storageFailed, watchStorage } from './store/storage';
 import { useForge } from './store/store';
 import { Cinematic } from './ui/Cinematic';
@@ -13,7 +10,12 @@ import { Icon, type IconName } from './ui/icons';
 import { cx } from './ui/kit';
 import { RestTimer } from './ui/RestTimer';
 
-const NAV: [Tab, string, IconName][] = [['quest', 'Quest', 'quest'], ['hunter', 'Hunter', 'hunter'], ['gates', 'Gates', 'gate'], ['system', 'System', 'system']];
+// The quest screen ships in the first download. Everything else loads behind it.
+const loadHunter = () => import('./pages/Hunter'), loadGates = () => import('./pages/Gates'), loadFuel = () => import('./pages/Fuel'), loadSystem = () => import('./pages/System');
+const HunterPage = lazy(() => loadHunter().then((m) => ({ default: m.HunterPage }))), GatesPage = lazy(() => loadGates().then((m) => ({ default: m.GatesPage })));
+const FuelPage = lazy(() => loadFuel().then((m) => ({ default: m.FuelPage }))), SystemPage = lazy(() => loadSystem().then((m) => ({ default: m.SystemPage })));
+
+const NAV: [Tab, string, IconName][] = [['quest', 'Quest', 'quest'], ['hunter', 'Hunter', 'hunter'], ['gates', 'Gates', 'gate'], ['fuel', 'Fuel', 'fuel'], ['system', 'System', 'system']];
 
 function Nav({ tab }: { tab: Tab }) {
   return (
@@ -49,6 +51,8 @@ export function App() {
   useEffect(() => { setRedo(false); }, [start]);
   useEffect(() => { if (planned) void navigator.storage?.persist?.().catch(() => false); }, [planned]);
   useEffect(() => { scrollTo(0, 0); }, [tab]);
+  // Warm the other tabs once the first screen is settled, so switching is instant.
+  useEffect(() => { if (!planned) return; const t = setTimeout(() => { void loadHunter(); void loadFuel(); void loadGates(); void loadSystem(); }, 1200); return () => clearTimeout(t); }, [planned]);
   useEffect(() => { document.body.classList.toggle('scan', scan); }, [scan]);
   if (!ready) return <div className="grid min-h-dvh place-items-center font-display text-3xl font-bold text-cyan" role="status">FORGE</div>;
   return (
@@ -58,9 +62,12 @@ export function App() {
         <div className="lg:pl-52">
           <main className="mx-auto max-w-6xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-40 lg:px-10 lg:pt-10">
             {tab === 'quest' && <QuestPage />}
+            <Suspense fallback={null}>
             {tab === 'hunter' && <HunterPage />}
             {tab === 'gates' && <GatesPage />}
+            {tab === 'fuel' && <FuelPage />}
             {tab === 'system' && <SystemPage onRedo={() => { setRedo(true); goTab('quest'); }} />}
+            </Suspense>
           </main>
           <Nav tab={tab} />
           <RestTimer />
