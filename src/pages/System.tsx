@@ -6,7 +6,7 @@ import { buzz, chime } from '../lib/feedback';
 import { exportText, importText, saveFile } from '../store/backup';
 import { useForge } from '../store/store';
 import { Icon } from '../ui/icons';
-import { Panel, Sheet, Toggle } from '../ui/kit';
+import { Panel, Segmented, Sheet, Toggle } from '../ui/kit';
 
 export function SystemPage({ onRedo }: { onRedo: () => void }) {
   const s = useForge();
@@ -39,6 +39,13 @@ export function SystemPage({ onRedo }: { onRedo: () => void }) {
           <Toggle label="System chimes" hint="Set done, rest over, PR, level up" on={s.settings.sound} onChange={(sound) => { s.patchSettings({ sound }); if (sound) setTimeout(() => chime('set'), 30); }} />
           <Toggle label="Vibration" hint={'vibrate' in navigator ? 'A tap you can feel' : 'Not supported by this browser'} on={s.settings.haptics} onChange={(haptics) => { s.patchSettings({ haptics }); setTimeout(() => buzz(30), 30); }} />
           <Toggle label="Scanlines" on={s.settings.scanlines} onChange={(scanlines) => s.patchSettings({ scanlines })} />
+        </Panel>
+        <Panel title="Avatar" tone="quiet">
+          <p className="mb-2 font-semibold">Body</p>
+          <Segmented label="Avatar body" value={s.settings.build} onChange={(build) => s.patchSettings({ build })} options={[['male', 'Male'], ['female', 'Female']]} />
+          <p className="mt-4 mb-2 font-semibold">3D</p>
+          <Segmented label="3D view" value={s.settings.view3d} onChange={(view3d) => s.patchSettings({ view3d })} options={[['auto', 'Auto'], ['on', 'Always'], ['off', 'Off']]} />
+          <p className="mt-2 text-sm text-dim">Auto switches to a flat muscle map on slow devices.</p>
         </Panel>
         <Panel title="Your data" tone="quiet">
           <p className="text-dim">Everything stays on this device. Save a backup now and then, because clearing browser data deletes it.</p>

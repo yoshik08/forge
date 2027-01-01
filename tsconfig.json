@@ -5,5 +5,5 @@
     "noFallthroughCasesInSwitch": true, "skipLibCheck": true, "resolveJsonModule": true, "isolatedModules": true, "noEmit": true,
     "types": ["vite/client", "vite-plugin-pwa/client", "node"]
   },
-  "include": ["src", "tests/**/*.ts", "vite.config.ts"]
+  "include": ["src", "dev", "tests/**/*.ts", "vite.config.ts"]
 }

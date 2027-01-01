@@ -2,53 +2,95 @@ import { useMemo, useState } from 'react';
 import { getEx } from '../engine/catalog';
 import { pretty } from '../engine/dates';
 import { blockIndex, weeklyCredits, weeklyFloor, weekInBlock } from '../engine/plan';
+import { fatigueLoad, fatigueState, MUSCLE_RANK_AT, muscleScores, rankFor, rankName, RANKS, type Fatigue } from '../engine/ranks';
 import { setsDone, tonnage } from '../engine/session';
 import { MUSCLES, MUSCLE_NAME, type Muscle } from '../engine/types';
 import { lastWeek } from '../engine/volume';
-import { kgText, useToday } from '../lib/hooks';
+import { kgText, useNow, useToday } from '../lib/hooks';
 import { useForge } from '../store/store';
-import { BodyMap } from '../ui/BodyMap';
-import { Bar, Panel, Sheet } from '../ui/kit';
+import { RANK_COLORS } from '../three/looks';
+import { Avatar } from '../ui/Avatar';
+import { Bar, Panel, Segmented, Sheet, cx } from '../ui/kit';
 
-const shade = (share: number) => (share <= 0 ? null : { color: share >= 1 ? '#00e5ff' : share >= 0.5 ? '#0aa1b8' : '#10566b', glow: share >= 1 });
+const STATE_TEXT: Record<Fatigue, string> = { fresh: 'Fresh', recovering: 'Recovering', fatigued: 'Fatigued' };
+const STATE_COLOR: Record<Fatigue, string> = { fresh: 'text-cyan', recovering: 'text-dim', fatigued: 'text-crimson-lit' };
+export const RankBadge = ({ rank, className }: { rank: number; className?: string }) => (
+  <span className={cx('num inline-grid h-7 min-w-7 place-items-center border px-1.5 text-sm font-bold', className)} style={{ borderColor: RANK_COLORS[rank], color: RANK_COLORS[rank] }}>{['E', 'D', 'C', 'B', 'A', 'S', 'N', 'M'][rank]}</span>
+);
 
 export function HunterPage() {
-  const history = useForge((s) => s.history), active = useForge((s) => s.active), plan = useForge((s) => s.plan)!, profile = useForge((s) => s.profile)!;
-  const day = useToday();
-  const done = useMemo(() => lastWeek(active ? [...history, active] : history, day), [history, active, day]);
+  const history = useForge((s) => s.history), active = useForge((s) => s.active), plan = useForge((s) => s.plan)!, profile = useForge((s) => s.profile)!, body = useForge((s) => s.body);
+  const day = useToday(), now = useNow(true, 60_000);
+  const all = useMemo(() => (active ? [...history, active] : history), [history, active]);
+  const scores = useMemo(() => muscleScores(all, day, body), [all, day, body]);
+  const load = useMemo(() => fatigueLoad(all, now), [all, now]);
+  const done = useMemo(() => lastWeek(all, day), [all, day]);
   const block = plan.blocks.find((b) => b.index === blockIndex(plan, profile))!;
   const planned = useMemo(() => weeklyCredits(block.sessions), [block]);
-  const [pick, setPick] = useState<Muscle | null>(null);
-  const [openSession, setOpen] = useState<string | null>(null);
-  const recent = [...history].reverse().slice(0, 12);
-  const shown = history.find((h) => h.id === openSession);
-  const paint = (m: Muscle) => shade(planned[m] ? done[m] / planned[m] : 0);
+  const [mode, setMode] = useState<'hunter' | 'anatomy'>('hunter'), [face, setFace] = useState<'front' | 'back'>('front');
+  const [pick, setPick] = useState<Muscle | null>(null), [openSession, setOpen] = useState<string | null>(null);
+  const muscleRank = useMemo(() => Object.fromEntries(MUSCLES.map((m) => [m, scores[m].rank])) as Record<Muscle, number>, [scores]);
+  const fatigue = useMemo(() => Object.fromEntries(MUSCLES.map((m) => [m, fatigueState(load[m])])) as Record<Muscle, Fatigue>, [load]);
+  const overall = rankFor(MUSCLES.reduce((n, m) => n + scores[m].score, 0) / MUSCLES.length, MUSCLE_RANK_AT);
+  const recent = [...history].reverse().slice(0, 12), shown = history.find((h) => h.id === openSession);
+  const choose = (m: Muscle) => { setPick(m === pick ? null : m); setMode('anatomy'); };
+  const sel = pick ? scores[pick] : null;
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <section className="lg:sticky lg:top-8 lg:self-start">
+        <div className="relative">
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between">
+            <div><p className="text-sm font-semibold text-dim">Hunter rank</p><h1 className="text-4xl leading-none font-semibold" style={{ color: overall >= 5 ? 'var(--color-violet-lit)' : undefined }}>{rankName(overall)}</h1></div>
+            <div className="pointer-events-auto w-36"><Segmented label="Side" value={face} onChange={setFace} options={[['front', 'Front'], ['back', 'Back']]} /></div>
+          </div>
+          <Avatar className="h-[56dvh] max-h-[620px] min-h-96 w-full lg:h-[68dvh]" mode={mode} rank={overall} muscleRank={muscleRank} fatigue={fatigue} aura="ember" face={face} picked={pick} onPick={choose} />
+        </div>
+        <Segmented label="View" value={mode} onChange={(m) => { setMode(m); if (m === 'hunter') setPick(null); }} options={[['hunter', 'Hunter'], ['anatomy', 'Anatomy and ranks']]} />
+        {mode === 'anatomy' && (
+          <div className="mt-3">
+            {pick && sel ? (
+              <Panel tone={sel.rank >= 5 ? 'violet' : 'cyan'}>
+                <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-semibold">{MUSCLE_NAME[pick]}</h2><p className={cx('text-sm font-semibold', STATE_COLOR[fatigue[pick]])}>{STATE_TEXT[fatigue[pick]]}</p></div>
+                <p className="mt-1 text-dim">{rankName(sel.rank)}, <span className="num">{sel.score}</span> points.{sel.rank < RANKS.length - 1 && <> <span className="num">{sel.toNext}</span> to {rankName(sel.rank + 1)}.</>}</p>
+                <div className="mt-3 grid grid-cols-2 gap-x-5 gap-y-3 text-sm">
+                  {([['Strength', sel.strength], ['Weekly volume', sel.volume], ['Overload', sel.trend], ['Consistency', sel.consistency]] as const).map(([k, v]) => <div key={k}><p className="mb-1 flex justify-between"><span className="text-dim">{k}</span><span className="num">{Math.round(v * 100)}</span></p><Bar value={v} label={k} height={4} /></div>)}
+                </div>
+              </Panel>
+            ) : (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-dim">
+                <span className="flex items-center gap-1">{RANK_COLORS.map((c) => <span key={c} className="h-3 w-4" style={{ background: c }} />)}<span className="ml-1">E to Monarch</span></span>
+                <span className="flex items-center gap-1.5"><span className="h-3 w-4 bg-[#e62a58]" />Fatigued</span><span>Dim: recovering</span><span>Tap a muscle for details.</span>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
       <div className="space-y-8">
-        <Panel title="Muscle balance">
-          <p className="text-sm text-dim">Sets in the last 7 days against this block's weekly plan. Helpers count half.</p>
-          <div className="mx-auto my-4 flex max-w-xs gap-3"><BodyMap view="front" paint={paint} onPick={setPick} picked={pick} className="w-1/2" /><BodyMap view="back" paint={paint} onPick={setPick} picked={pick} className="w-1/2" /></div>
-          <ul className="space-y-2.5">
+        <Panel title="Muscles" tone="quiet">
+          <p className="mb-3 text-sm text-dim">Sets in the last 7 days against this block's plan. Helpers count half.</p>
+          <ul className="space-y-1">
             {MUSCLES.map((m) => (
-              <li key={m} className={pick === m ? 'bg-cyan/10 p-2' : ''}>
-                <div className="mb-1 flex justify-between text-sm"><span className="font-semibold">{MUSCLE_NAME[m]}{m === 'midBack' && <span className="font-normal text-dim"> (lats)</span>}</span><span className="num text-dim"><span className="text-ink">{done[m]}</span>/{planned[m]}</span></div>
-                <Bar value={done[m]} max={planned[m] || 1} label={`${MUSCLE_NAME[m]} weekly sets`} height={5} />
-                {planned[m] < weeklyFloor(m, profile) && <p className="mt-1 text-xs text-crimson-lit">Your equipment limits direct {MUSCLE_NAME[m].toLowerCase()} work.</p>}
+              <li key={m}>
+                <button type="button" aria-pressed={pick === m} onClick={() => { choose(m); if (innerWidth < 1024) scrollTo({ top: 0, behavior: 'smooth' }); }} className={cx('flex min-h-12 w-full items-center gap-3 px-1 text-left', pick === m && 'bg-cyan/10')}>
+                  <RankBadge rank={scores[m].rank} />
+                  <span className="min-w-0 flex-1">
+                    <span className="mb-1 flex justify-between text-sm"><span className="font-semibold">{MUSCLE_NAME[m]}{m === 'midBack' && <span className="font-normal text-dim"> (lats)</span>}</span><span className="num text-dim"><span className="text-ink">{done[m]}</span>/{planned[m]}</span></span>
+                    <Bar value={done[m]} max={planned[m] || 1} label={`${MUSCLE_NAME[m]} weekly sets`} height={4} />
+                    {planned[m] < weeklyFloor(m, profile) && <span className="mt-1 block text-xs text-crimson-lit">Your equipment limits direct work here.</span>}
+                  </span>
+                </button>
               </li>
             ))}
           </ul>
         </Panel>
-      </div>
-      <div className="space-y-8">
         <Panel title={`Block ${block.index + 1}`} tone="quiet">
           <p className="text-sm text-dim">Week <span className="num">{weekInBlock(plan, profile)}</span> of 4. Exercises rotate when the block ends.</p>
           <div className="mt-3 space-y-4">
             {block.sessions.map((s, i) => {
-              const now = plan.done % profile.days;
+              const at = plan.done % profile.days;
               return (
                 <div key={s.name}>
-                  <h3 className="flex items-center justify-between font-semibold">{s.name}<span className="text-sm font-normal text-dim">{i < now ? 'Done this week' : i === now ? 'Up next' : ''}</span></h3>
+                  <h3 className="flex items-center justify-between font-semibold">{s.name}<span className="text-sm font-normal text-dim">{i < at ? 'Done this week' : i === at ? 'Up next' : ''}</span></h3>
                   <p className="mt-0.5 text-sm text-dim">{s.slots.map((x) => getEx(x.ex).name).join(', ')}</p>
                 </div>
               );

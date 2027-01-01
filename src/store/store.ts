@@ -7,10 +7,11 @@ import { nextTarget, type Context } from '../engine/overload';
 import { createPlan, withCurrentBlock } from '../engine/plan';
 import { createQuest, setsDone, swapItem } from '../engine/session';
 import type { BodyStats, Plan, Profile, Session } from '../engine/types';
+import type { View3D } from '../lib/device';
 import { idbStorage, onOtherTab } from './storage';
 
 export interface Rest { until: number; total: number; label: string }
-export interface Settings { sound: boolean; haptics: boolean; scanlines: boolean }
+export interface Settings { sound: boolean; haptics: boolean; scanlines: boolean; view3d: View3D; build: 'male' | 'female' }
 
 export interface Data {
   profile: Profile | null;
@@ -48,7 +49,7 @@ export type Store = Data & Actions;
 
 const blank = (): Data => ({
   profile: null, plan: null, active: null, history: [], rest: null, body: {},
-  settings: { sound: false, haptics: true, scanlines: true }, v4: null, v4Note: null,
+  settings: { sound: false, haptics: true, scanlines: true, view3d: 'auto', build: 'male' }, v4: null, v4Note: null,
 });
 
 export const DATA_KEYS = Object.keys(blank()) as (keyof Data)[];

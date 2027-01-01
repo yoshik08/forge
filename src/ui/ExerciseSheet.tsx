@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { EQUIP_NAME, getEx } from '../engine/catalog';
 import { MUSCLE_NAME, PATTERN_NAME, type Exercise, type Muscle } from '../engine/types';
+import { use3D } from '../lib/device';
+import { useForge } from '../store/store';
+import { DEMO } from '../three/demos';
 import { BodyMap } from './BodyMap';
 import { Sheet } from './kit';
 
+const FormScene = lazy(() => import('../three/FormScene'));
 const PHASES = ['Lower', 'Pause', 'Lift', 'Hold'];
 const paint = (e: Exercise) => (m: Muscle) => {
   const c = e.credit[m];
@@ -20,11 +24,19 @@ export function ExerciseSheet({ id, onClose }: { id: string | null; onClose: () 
   const e = shown ? getEx(shown) : null;
   const [steps, setSteps] = useState<Record<string, string[]> | null>(null);
   useEffect(() => { if (id && !steps) void import('../data/steps.json').then((m) => setSteps(m.default as Record<string, string[]>)); }, [id, steps]);
+  const show3D = use3D(useForge((s) => s.settings.view3d)), demo = e && show3D ? DEMO[e.id] : undefined;
   const helpers = e ? (Object.keys(e.credit) as Muscle[]).filter((m) => e.credit[m] === 0.5).map((m) => MUSCLE_NAME[m]) : [];
+  const open = !!id;
   return (
-    <Sheet open={!!id} onClose={onClose} title={e?.name ?? ''}>
+    <Sheet open={open} onClose={onClose} title={e?.name ?? ''}>
       {e && (
         <div className="space-y-5">
+          {demo && open && (
+            <div className="relative -mx-4 -mt-4 h-80 overflow-hidden border-b border-hair bg-void">
+              <Suspense fallback={null}><FormScene key={e.id} lift={demo[0]} load={demo[1]} ex={e} className="h-full" /></Suspense>
+              <p className="pointer-events-none absolute bottom-2 left-4 text-xs text-dim">Drag to turn. Moves at the tempo below.</p>
+            </div>
+          )}
           <div className="flex items-center gap-4">
             <div className="flex w-36 shrink-0 gap-1"><BodyMap view="front" paint={paint(e)} className="w-1/2" /><BodyMap view="back" paint={paint(e)} className="w-1/2" /></div>
             <dl className="min-w-0 space-y-2 text-sm">

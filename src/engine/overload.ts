@@ -7,7 +7,7 @@ export const roundStep = (kg: number) => Math.max(0, Math.round(kg / STEP) * STE
 export const floorStep = (kg: number) => Math.max(0, Math.floor(kg / STEP + 1e-9) * STEP);
 
 /** Epley estimate. Reps are capped because the formula drifts on long sets. */
-export const epley = (kg: number, reps: number): number => (reps <= 0 ? 0 : reps === 1 ? kg : kg * (1 + Math.min(reps, 20) / 30));
+export const epley = (kg: number, reps: number, cap = 20): number => (reps <= 0 ? 0 : reps === 1 ? kg : kg * (1 + Math.min(reps, cap) / 30));
 
 /** Load actually moved: added weight plus the share of body weight the lift involves. */
 export const effectiveKg = (e: Exercise, kg: number, body = 0): number => (e.assist ? 0 : kg + (e.bw ?? 0) * body);

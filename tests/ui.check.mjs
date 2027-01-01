@@ -16,7 +16,9 @@ const SIZES = { phone: { width: 390, height: 844 }, desktop: { width: 1280, heig
 async function open(size, setup) {
   const ctx = await browser.newContext({ viewport: SIZES[size], deviceScaleFactor: out ? 2 : 1, hasTouch: size === 'phone' });
   const page = await ctx.newPage();
-  page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader|software WebGL/i.test(m.text())) problems.push(`${size}: ${m.text()}`); });
+  // The THREE.Clock notice comes from inside @react-three/fiber, not from FORGE.
+  page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader|software WebGL|THREE\.Clock: This module/i.test(m.text())) problems.push(`${size}: ${m.text()}`); });
+  page.setDefaultTimeout(9000);
   page.on('pageerror', (e) => problems.push(`${size}: ${e.message}`));
   if (setup) await page.addInitScript(setup);
   await page.goto(site.url);
@@ -76,11 +78,19 @@ async function journey(size) {
   await page.getByText('Quest cleared').waitFor();
   await shot(page, `${size}-5-cleared`);
   await fits(page, `${size} cleared`);
-  for (const tab of ['Hunter', 'System']) {
-    await page.getByRole('link', { name: tab }).click();
-    await shot(page, `${size}-6-${tab.toLowerCase()}`);
-    await fits(page, `${size} ${tab}`);
-  }
+  await page.getByRole('link', { name: 'System' }).click();
+  await page.getByRole('radio', { name: 'Always' }).click(); // software rendering here is slow enough to trigger the 2D fallback
+  await shot(page, `${size}-6-system`);
+  await fits(page, `${size} System`);
+  await page.getByRole('link', { name: 'Hunter' }).click();
+  await page.locator('canvas').waitFor();
+  await page.waitForTimeout(2500);
+  await shot(page, `${size}-7-hunter`);
+  await page.getByRole('radio', { name: 'Anatomy and ranks' }).click();
+  await page.waitForTimeout(1500);
+  await shot(page, `${size}-8-anatomy`);
+  await fits(page, `${size} Hunter`);
+  await page.getByRole('link', { name: 'System' }).click();
   await page.reload();
   await page.getByText('Your data').waitFor();
   await ctx.close();
@@ -96,7 +106,18 @@ async function oldJournal() {
   await ctx.close();
 }
 
-await Promise.all([journey('phone'), journey('desktop'), oldJournal()]);
+// Without WebGL the flat muscle map takes over.
+async function noWebGL() {
+  const { ctx, page } = await open('phone', () => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : real.call(this, t, ...a); }; });
+  await onboard(page, ['Cut', '3 days', 'Bodyweight', 'Beginner']);
+  await page.getByRole('link', { name: 'Hunter' }).click();
+  await page.getByRole('img', { name: 'Muscle map, front' }).waitFor();
+  assert.equal(await page.locator('canvas').count(), 0);
+  await shot(page, 'phone-9-flat');
+  await ctx.close();
+}
+
+await Promise.all([noWebGL(), journey('phone'), journey('desktop'), oldJournal()]);
 await browser.close();
 site.close();
 if (problems.length) { console.error([...new Set(problems)].join('\n')); process.exit(1); }
