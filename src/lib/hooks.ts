@@ -37,9 +37,9 @@ export function useToday(): string {
   return day;
 }
 
-const TABS = ['quest', 'hunter', 'gates', 'fuel', 'system'] as const;
+const TABS = ['train', 'progress', 'food', 'settings'] as const;
 export type Tab = (typeof TABS)[number];
-const read = (): Tab => { const h = location.hash.slice(2) as Tab; return TABS.includes(h) ? h : 'quest'; };
+const read = (): Tab => { const h = location.hash.slice(2) as Tab; return TABS.includes(h) ? h : 'train'; };
 const subscribe = (fn: () => void) => { addEventListener('hashchange', fn); return () => removeEventListener('hashchange', fn); };
 export const useTab = () => useSyncExternalStore(subscribe, read);
 export const goTab = (t: Tab) => { location.hash = `/${t}`; };

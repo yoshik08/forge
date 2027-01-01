@@ -10,7 +10,7 @@ const CUT = {
   back: { left: 'M724 240H984L916 444H724Z', right: 'M1500 240H1188L1256 444H1500Z' },
 } as const;
 
-export type Paint = (m: Muscle) => { color: string; glow?: boolean } | null;
+export type Paint = (m: Muscle) => { color: string } | null;
 
 /** 2D muscle map. Artwork: react-body-highlighter lineage, MIT (see licenses/muscle-map-MIT.txt). */
 export function BodyMap({ view, paint, onPick, picked, className }: { view: 'front' | 'back'; paint: Paint; onPick?: (m: Muscle) => void; picked?: Muscle | null; className?: string }) {
@@ -19,8 +19,7 @@ export function BodyMap({ view, paint, onPick, picked, className }: { view: 'fro
     const look = m ? paint(m) : null;
     const active = m && onPick;
     return (
-      <path key={key} d={p.d} clipPath={clip} fill={look?.color ?? '#1b2838'} stroke={picked && picked === m ? '#fff' : '#06080e'} strokeWidth={picked && picked === m ? 5 : 2.5}
-        style={look?.glow ? { filter: `drop-shadow(0 0 9px ${look.color})` } : undefined}
+      <path key={key} d={p.d} clipPath={clip} fill={look?.color ?? '#1c1c1f'} stroke={picked && picked === m ? '#fff' : '#000'} strokeWidth={picked && picked === m ? 5 : 2.5}
         className={active ? 'cursor-pointer' : undefined} onClick={active ? () => onPick(m) : undefined}>
         {m && <title>{MUSCLE_NAME[m]}</title>}
       </path>

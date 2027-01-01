@@ -7,8 +7,8 @@ import { LIFTS, type Held, type Lift, type LiftId, type Load } from './lifts';
 import { loadAvatar, type AvatarData } from './loadAvatar';
 import { useSpin, type Spin } from './spin';
 
-const STEEL = '#8fa6b8', DARK = '#1a2635', PLATE = '#0f1722';
-const metal = (color: string, glow = 0) => <meshStandardMaterial color={color} metalness={0.55} roughness={0.42} emissive="#00e5ff" emissiveIntensity={glow} />;
+const STEEL = '#a1a1a8', DARK = '#232326', PLATE = '#161618';
+const metal = (color: string, glow = 0) => <meshStandardMaterial color={color} metalness={0.55} roughness={0.42} emissive="#ffffff" emissiveIntensity={glow} />;
 
 function Cyl({ r, h, color, pos, rot, glow }: { r: number; h: number; color: string; pos?: [number, number, number]; rot?: [number, number, number]; glow?: number }) {
   return <mesh position={pos} rotation={rot}><cylinderGeometry args={[r, r, h, 24]} />{metal(color, glow)}</mesh>;
@@ -22,14 +22,14 @@ function Barbell() {
         <group key={s}>
           <Cyl r={0.025} h={0.3} color={STEEL} rot={ALONG_X} pos={[0.82 * s, 0, 0]} />
           <Cyl r={0.225} h={0.045} color={PLATE} rot={ALONG_X} pos={[0.72 * s, 0, 0]} />
-          <mesh position={[0.745 * s, 0, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.2, 0.006, 8, 48]} />{metal('#00e5ff', 0.8)}</mesh>
+          <mesh position={[0.745 * s, 0, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.2, 0.006, 8, 48]} />{metal('#8a8a90', 0.1)}</mesh>
         </group>
       ))}
     </group>
   );
 }
 function Dumbbell() {
-  return <group><Cyl r={0.014} h={0.2} color={STEEL} rot={ALONG_X} />{[-1, 1].map((s) => <group key={s}><Cyl r={0.062} h={0.075} color={PLATE} rot={ALONG_X} pos={[0.115 * s, 0, 0]} /><Cyl r={0.063} h={0.006} color="#15485a" glow={0.12} rot={ALONG_X} pos={[0.155 * s, 0, 0]} /></group>)}</group>;
+  return <group><Cyl r={0.014} h={0.2} color={STEEL} rot={ALONG_X} />{[-1, 1].map((s) => <group key={s}><Cyl r={0.062} h={0.075} color={PLATE} rot={ALONG_X} pos={[0.115 * s, 0, 0]} /><Cyl r={0.063} h={0.006} color="#5a5a60" rot={ALONG_X} pos={[0.155 * s, 0, 0]} /></group>)}</group>;
 }
 const Box = ({ size, pos, color = DARK, rot }: { size: [number, number, number]; pos: [number, number, number]; color?: string; rot?: [number, number, number] }) => <mesh position={pos} rotation={rot}><boxGeometry args={size} />{metal(color)}</mesh>;
 function Stage({ kind }: { kind: Lift['stage'] }) {
@@ -72,23 +72,17 @@ function Demo({ data, lift, load, ex, still, spin }: { data: AvatarData; lift: L
   const tmp = useMemo(() => new Object3D(), []);
   useEffect(() => {
     const b = figure.body;
-    b.uAnatomy.value = 1;
-    b.uRimGain.value = 0.5;
     MUSCLES.forEach((m, i) => {
       const c = ex?.credit[m] ?? 0;
-      b.uColor.value[i]!.set(c === 1 ? '#00e5ff' : c ? '#0b7f99' : '#2b3e55');
-      b.uGlow.value[i] = c === 1 ? 1 : c ? 0.35 : 0;
+      b.uColor.value[i]!.set(c === 1 ? '#f4f4f6' : c ? '#77777e' : '#26262a');
       b.uGrow.value[i] = 0.62;
     });
-    meshes.coat.visible = false;
-    meshes.aura.visible = false;
-  }, [figure, meshes, ex]);
+  }, [figure, ex]);
   useFrame(({ clock }) => {
     start.current ??= clock.elapsedTime;
     const t = still ?? repAt(clock.elapsedTime - start.current, ex?.tempo ?? '2-0-1-0');
     const held: Held = lift.pose(figure.rig, t, load);
     figure.pose();
-    figure.body.uTime.value = clock.elapsedTime;
     if (turn.current) { turn.current.rotation.y = MathUtils.degToRad(-lift.view.turn) + spin.step(); }
     const mid = new Vector3().addVectors(held.L, held.R).multiplyScalar(0.5);
     bar.current?.position.copy(mid);
@@ -110,13 +104,13 @@ function Demo({ data, lift, load, ex, still, spin }: { data: AvatarData; lift: L
   return (
     <group ref={turn}>
       <group position={[0, 0, -(lift.view.z ?? 0)]}>
-        <primitive object={meshes.body} /><primitive object={meshes.eyes} /><primitive object={meshes.hair} />
+        <primitive object={meshes.body} /><primitive object={meshes.eyes} />
         <Stage kind={lift.stage} />
         {load === 'barbell' && <group ref={bar}><Barbell /></group>}
         {load === 'cable' && <><group ref={bar}><Cyl r={0.014} h={0.52} color={STEEL} rot={ALONG_X} /></group><mesh ref={rope}><cylinderGeometry args={[0.005, 0.005, 1, 8]} />{metal(STEEL)}</mesh></>}
         {load === 'dumbbell' && <><group ref={dl}><Dumbbell /></group>{!goblet && <group ref={dr}><Dumbbell /></group>}</>}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0]}><ringGeometry args={[1.02, 1.035, 96]} /><meshBasicMaterial color="#00e5ff" transparent opacity={0.35} /></mesh>
-        <gridHelper args={[2.4, 12, '#12324a', '#0d2133']} />
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0]}><ringGeometry args={[1.02, 1.035, 96]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.16} /></mesh>
+        <gridHelper args={[2.4, 12, '#1d1d20', '#141416']} />
       </group>
     </group>
   );
@@ -133,9 +127,9 @@ export default function FormScene({ lift, load, ex = null, still = null, classNa
     <div className={className} {...spin.bind} role="img" aria-label={`Animated form demo: ${ex?.name ?? L.name}. Drag to turn.`}>
       {data && (
         <Canvas flat dpr={[1, 2]} camera={{ fov: 30, near: 0.1, far: 20 }} gl={{ antialias: true, alpha: true, powerPreference: 'default' }} frameloop={still === null ? 'always' : 'demand'}>
-          <hemisphereLight args={['#bfe9ff', '#0a1420', 1.1]} />
+          <hemisphereLight args={['#ffffff', '#101012', 1.0]} />
           <directionalLight position={[2, 4, 3]} intensity={2.2} />
-          <directionalLight position={[-3, 2, -2]} intensity={1.2} color="#00e5ff" />
+          <directionalLight position={[-3, 2, -2]} intensity={0.9} />
           <Cam lift={L} />
           <Demo key={lift + load} data={data} lift={L} load={load} ex={ex} still={still} spin={spin} />
         </Canvas>

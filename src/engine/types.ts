@@ -1,4 +1,4 @@
-import type { Pr, XpReport } from './progress';
+import type { Pr } from './records';
 
 export const MUSCLES = [
   'chest', 'upperBack', 'midBack', 'lowerBack', 'frontDelts', 'sideDelts', 'rearDelts',
@@ -56,8 +56,8 @@ export type Kit = 'gym' | 'dumbbells' | 'cables' | 'bodyweight';
 export type Level = 'beginner' | 'intermediate' | 'advanced';
 export interface Profile { goal: Goal; days: Days; kit: Kit; level: Level }
 
-export const GOAL_NAME: Record<Goal, string> = { cut: 'Cut', bulk: 'Lean Bulk', recomp: 'Recomp' };
-export const KIT_NAME: Record<Kit, string> = { gym: 'Full Gym', dumbbells: 'Dumbbells Only', cables: 'Cables', bodyweight: 'Bodyweight' };
+export const GOAL_NAME: Record<Goal, string> = { cut: 'Cut', bulk: 'Lean bulk', recomp: 'Recomp' };
+export const KIT_NAME: Record<Kit, string> = { gym: 'Full gym', dumbbells: 'Dumbbells', cables: 'Cables', bodyweight: 'Bodyweight' };
 export const LEVEL_NAME: Record<Level, string> = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
 
 export interface PlanSlot { key: string; muscle: Muscle; ex: string; sets: number; main: boolean }
@@ -83,14 +83,14 @@ export interface Session {
   id: string;
   date: string;
   name: string;
-  /** Position in the plan queue, or -1 for imported and penalty sessions. */
+  /** Position in the plan queue. */
   n: number;
+  /** 'quest' is a planned workout. The other two only exist in data saved by earlier versions. */
   kind: 'quest' | 'penalty' | 'import';
   items: Item[];
   startedAt?: number;
   finishedAt?: number;
   /** Filled in when the session is closed. */
-  xp?: XpReport;
   prs?: Pr[];
 }
 

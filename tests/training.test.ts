@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { EXERCISES, findEx, fitsKit, getEx } from '../src/engine/catalog';
+import { EXERCISES, fitsKit, getEx } from '../src/engine/catalog';
 import { ceiling, effectiveKg, epley, nextTarget, type Context } from '../src/engine/overload';
-import { readV4, V4_MOVES } from '../src/engine/importV4';
 import { swapOptions } from '../src/engine/swap';
 import { createPlan } from '../src/engine/plan';
 import { createQuest, upcoming, warmup } from '../src/engine/session';
@@ -98,26 +97,5 @@ describe('quest session', () => {
     const base = { key: 'a', count: 3, sets: [], target: { kg: 80, reps: [6], why: '', fresh: false } };
     expect(warmup({ ...base, ex: BENCH })).toEqual([{ kg: 40, reps: 8 }, { kg: 60, reps: 4 }]);
     expect(warmup({ ...base, ex: RAISE })).toEqual([]);
-  });
-});
-
-describe('v4 import', () => {
-  const known = (id: string) => !!findEx(id);
-  it('maps all 59 v4 exercises to real v5 exercises', () => {
-    expect(V4_MOVES).toHaveLength(59);
-    for (const id of V4_MOVES) expect(known(id), id).toBe(true);
-  });
-  const days = { '2026-12-20': { sets: [{ i: 20, k: 60, r: 8, left: 2, at: 1e12 }, { i: 20, k: 40, r: 10, kind: 'warm-up' }, { i: 70, k: 5, r: 5 }], food: [], water: 0, kg: 72 } };
-  it('reads a journal or its storage wrapper, skipping warm-ups and custom moves', () => {
-    for (const input of [{ version: 4, days, weight: 55 }, { id: 1, date: 'x', data: { version: 4, days, weight: 55 } }]) {
-      const r = readV4(input, known)!;
-      expect(r.sessions).toHaveLength(1);
-      expect(r.sessions[0]!.items[0]).toMatchObject({ ex: BENCH, count: 1 });
-      expect(r.skippedSets).toBe(1);
-      expect(r.kg).toBe(72);
-    }
-  });
-  it('rejects anything else', () => {
-    for (const bad of [null, 3, {}, { version: 9, days: {} }, { days: [] }]) expect(readV4(bad, known)).toBeNull();
   });
 });

@@ -11,6 +11,7 @@ export const addDays = (day: string, n: number): string => {
 export const daysBetween = (a: string, b: string): number =>
   Math.round((fromDay(b).getTime() - fromDay(a).getTime()) / 86_400_000);
 export const weekday = (day: string): number => fromDay(day).getDay();
+export const monday = (day: string): string => addDays(day, -((weekday(day) + 6) % 7));
 export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 export const pretty = (day: string): string =>
   fromDay(day).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });

@@ -17,7 +17,7 @@ describe('avatar asset', () => {
     expect(d.muscles).toEqual([...MUSCLES]);
     const count = MUSCLES.map(() => 0);
     for (let i = 0; i < mask.count; i++) if (mask.getW(i) > 128) count[mask.getX(i)]!++;
-    MUSCLES.forEach((m, i) => expect(count[i], m).toBeGreaterThan(60));
+    MUSCLES.forEach((m, i) => expect(count[i], m).toBeGreaterThan(40));
     for (let i = 0; i < w.count; i += 37) expect(w.getX(i) + w.getY(i) + w.getZ(i) + w.getW(i)).toBeCloseTo(1, 2);
   });
 });

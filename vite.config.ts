@@ -12,8 +12,8 @@ export default defineConfig({
       filename: 'sw.js', // same path as FORGE v4, so its installed worker is replaced
       includeAssets: ['icon.svg', 'icon-180.png'],
       manifest: {
-        id: '/', name: 'FORGE', short_name: 'FORGE', description: 'Minimal-input training and nutrition quests.',
-        start_url: '/', scope: '/', display: 'standalone', orientation: 'any', background_color: '#06080E', theme_color: '#06080E',
+        id: '/', name: 'Forge', short_name: 'Forge', description: 'Training and food, with as little typing as possible.',
+        start_url: '/', scope: '/', display: 'standalone', orientation: 'any', background_color: '#000000', theme_color: '#000000',
         categories: ['fitness', 'health'],
         icons: [
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -22,8 +22,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        importScripts: ['sw-legacy.js'], clientsClaim: true, skipWaiting: true, cleanupOutdatedCaches: true,
-        globPatterns: ['**/*.{js,css,html,svg,png,bin}', '**/*-latin-wght-*.woff2'], globIgnores: ['sw-legacy.js'],
+        clientsClaim: true, skipWaiting: true, cleanupOutdatedCaches: true,
+        globPatterns: ['**/*.{js,css,html,svg,png,bin}', '**/*-latin-wdth-*.woff2'],
         maximumFileSizeToCacheInBytes: 4_000_000,
       },
     }),

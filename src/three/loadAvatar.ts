@@ -3,10 +3,10 @@ import type { BoneDef, Rig } from './rig';
 
 interface Head {
   quant: number; count: number; muscles: string[]; bones: BoneDef[];
-  groups: ['body' | 'eyes' | 'hair' | 'coat', number, number][];
+  groups: ['body' | 'eyes', number, number][];
   arrays: Record<string, [offset: number, size: number, type: string, width: number]>;
 }
-export interface AvatarData { bones: BoneDef[]; muscles: string[]; geometry: Record<'body' | 'eyes' | 'hair' | 'coat', BufferGeometry>; height: number }
+export interface AvatarData { bones: BoneDef[]; muscles: string[]; geometry: Record<'body' | 'eyes', BufferGeometry>; height: number }
 
 const cache = new Map<string, Promise<AvatarData>>();
 export function loadAvatar(build: 'male' | 'female'): Promise<AvatarData> {

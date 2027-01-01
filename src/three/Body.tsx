@@ -1,31 +1,23 @@
+import type { ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import { SkinnedMesh, type Skeleton } from 'three';
 import { MUSCLES, type Muscle } from '../engine/types';
-import type { ThreeEvent } from '@react-three/fiber';
 import { applyPose, makeSkeleton, type AvatarData } from './loadAvatar';
 import { Rig } from './rig';
-import { auraMaterial, bodyMaterial, bodyUniforms, type AuraUniforms, type BodyUniforms } from './shaders';
+import { bodyMaterial, bodyUniforms, type BodyUniforms } from './shaders';
 
-export interface Figure { rig: Rig; skeleton: Skeleton; body: BodyUniforms; aura: AuraUniforms; pose: () => void }
+export interface Figure { rig: Rig; skeleton: Skeleton; body: BodyUniforms; pose: () => void }
 
 /** Builds one posable figure from shared geometry. */
-export function useFigure(data: AvatarData): { figure: Figure; meshes: { body: SkinnedMesh; eyes: SkinnedMesh; hair: SkinnedMesh; coat: SkinnedMesh; aura: SkinnedMesh } } {
+export function useFigure(data: AvatarData): { figure: Figure; meshes: { body: SkinnedMesh; eyes: SkinnedMesh } } {
   const made = useMemo(() => {
-    const rig = new Rig(data.bones), skeleton = makeSkeleton(data.bones), body = bodyUniforms();
-    const solid = bodyMaterial(body), cloth = bodyMaterial(body, true), aura = auraMaterial(body);
-    const mesh = (k: keyof AvatarData['geometry'], m: typeof solid) => {
-      const s = new SkinnedMesh(data.geometry[k], m);
-      s.bind(skeleton);
-      s.frustumCulled = false;
-      return s;
-    };
-    const meshes = { body: mesh('body', solid), eyes: mesh('eyes', solid), hair: mesh('hair', cloth), coat: mesh('coat', cloth), aura: mesh('body', aura.material) };
+    const rig = new Rig(data.bones), skeleton = makeSkeleton(data.bones), body = bodyUniforms(), material = bodyMaterial(body);
+    const mesh = (k: keyof AvatarData['geometry']) => { const s = new SkinnedMesh(data.geometry[k], material); s.bind(skeleton); s.frustumCulled = false; return s; };
+    const meshes = { body: mesh('body'), eyes: mesh('eyes') };
     meshes.body.add(skeleton.bones[0]!);
-    meshes.aura.renderOrder = 2;
-    meshes.aura.raycast = () => {};
-    return { figure: { rig, skeleton, body, aura: aura.uniforms, pose: () => applyPose(rig, skeleton) }, meshes, mats: [solid, cloth, aura.material] };
+    return { figure: { rig, skeleton, body, pose: () => applyPose(rig, skeleton) }, meshes, material };
   }, [data]);
-  useEffect(() => () => { made.mats.forEach((m) => m.dispose()); made.figure.skeleton.dispose(); }, [made]);
+  useEffect(() => () => { made.material.dispose(); made.figure.skeleton.dispose(); }, [made]);
   return made;
 }
 

@@ -13,7 +13,7 @@ class Crash extends Component<{ children: ReactNode }, { error: Error | null }> 
     if (!this.state.error) return this.props.children;
     return (
       <main className="mx-auto grid min-h-dvh max-w-md content-center gap-4 px-5">
-        <h1 className="text-3xl font-semibold">Something broke on this screen</h1>
+        <h1 className="text-3xl">Something broke on this screen</h1>
         <p className="text-dim">Your log is saved on this device. Reload to carry on. If it keeps happening, save a backup first.</p>
         <div className="flex gap-2">
           <button type="button" className="btn flex-1" onClick={() => void saveFile('forge-backup.json', exportText())}>Save backup</button>

@@ -11,7 +11,7 @@ const FormScene = lazy(() => import('../three/FormScene'));
 const PHASES = ['Lower', 'Pause', 'Lift', 'Hold'];
 const paint = (e: Exercise) => (m: Muscle) => {
   const c = e.credit[m];
-  return c === 1 ? { color: '#00e5ff', glow: true } : c ? { color: '#0e6f86' } : null;
+  return c === 1 ? { color: '#f4f4f6' } : c ? { color: '#77777e' } : null;
 };
 export const muscleLine = (e: Exercise) => {
   const names = (v: number) => (Object.keys(e.credit) as Muscle[]).filter((m) => e.credit[m] === v && m !== e.primary).map((m) => MUSCLE_NAME[m]);
@@ -32,9 +32,9 @@ export function ExerciseSheet({ id, onClose }: { id: string | null; onClose: () 
       {e && (
         <div className="space-y-5">
           {demo && open && (
-            <div className="relative -mx-4 -mt-4 h-80 overflow-hidden border-b border-hair bg-void">
+            <div className="relative -mx-5 h-76 overflow-hidden bg-black">
               <Suspense fallback={null}><FormScene key={e.id} lift={demo[0]} load={demo[1]} ex={e} className="h-full" /></Suspense>
-              <p className="pointer-events-none absolute bottom-2 left-4 text-xs text-dim">Drag to turn. Moves at the tempo below.</p>
+              <p className="pointer-events-none absolute bottom-2 left-5 text-xs text-dim">Drag to turn</p>
             </div>
           )}
           <div className="flex items-center gap-4">
@@ -46,18 +46,18 @@ export function ExerciseSheet({ id, onClose }: { id: string | null; onClose: () 
             </dl>
           </div>
           <ol className="space-y-2.5">
-            {e.cues.map((c, i) => <li key={c} className="flex gap-3"><span className="num w-5 shrink-0 text-cyan">{i + 1}</span><span>{c}</span></li>)}
+            {e.cues.map((c, i) => <li key={c} className="flex gap-3"><span className="num w-5 shrink-0 text-dim">{i + 1}</span><span>{c}</span></li>)}
           </ol>
           {e.sec ? <p className="text-sm text-dim">Timed. Hold or move with control for the seconds shown.</p> : (
             <div>
-              <h3 className="mb-2 font-semibold">Tempo <span className="num text-cyan">{e.tempo}</span></h3>
+              <h3 className="mb-2 font-semibold">Tempo <span className="num text-dim">{e.tempo}</span></h3>
               <ul className="grid grid-cols-4 gap-2 text-center">
-                {e.tempo.split('-').map((s, i) => <li key={i} className="border border-hair py-2"><span className="num block text-xl">{s}<span className="text-sm text-dim">s</span></span><span className="text-xs text-dim">{PHASES[i]}</span></li>)}
+                {e.tempo.split('-').map((s, i) => <li key={i} className="rounded-xl border border-line py-2"><span className="figure block text-xl">{s}<span className="text-sm text-dim">s</span></span><span className="text-xs text-dim">{PHASES[i]}</span></li>)}
               </ul>
             </div>
           )}
           {steps?.[e.id] && (
-            <details className="border-t border-hair pt-3">
+            <details className="border-t border-line pt-3">
               <summary className="min-h-11 cursor-pointer content-center font-semibold">Full step-by-step</summary>
               <ol className="list-decimal space-y-2 pt-1 pl-5 text-dim">{steps[e.id]!.map((s, i) => <li key={i}>{s}</li>)}</ol>
               <p className="pt-3 text-xs text-dim">Text from free-exercise-db (The Unlicense).</p>

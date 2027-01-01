@@ -1,6 +1,5 @@
 import { findEx } from '../engine/catalog';
 import { FOODS } from '../engine/diet';
-import { readV4 } from '../engine/importV4';
 import { DATA_KEYS, useForge, type Data } from './store';
 
 export function exportText(): string {
@@ -29,6 +28,7 @@ function validData(d: unknown): d is Data {
     && s.items.every((i) => isObj(i) && typeof i.ex === 'string' && !!findEx(i.ex) && isObj(i.target) && Array.isArray(i.sets)
       && i.sets.every((x) => isObj(x) && typeof x.ex === 'string' && !!findEx(x.ex) && Number.isFinite(x.kg) && Number.isFinite(x.reps)));
   if (!d.history.every(okSession) || (d.active !== null && !okSession(d.active))) return false;
+  if (d.bests !== undefined && !(isObj(d.bests) && Object.entries(d.bests).every(([k, b]) => isObj(b) && b.ex === k && !!findEx(k) && Number.isFinite(b.kg) && Number.isFinite(b.reps)))) return false;
   if (d.fuel !== undefined) {
     const f: unknown = d.fuel, okItem = (i: unknown) => isObj(i) && FOODS.some((x) => x.id === i.food) && Number.isFinite(i.g);
     if (!isObj(f) || !isObj(f.days) || !isObj(f.prices)) return false;
@@ -39,19 +39,13 @@ function validData(d: unknown): d is Data {
     && b.sessions.every((s) => isObj(s) && Array.isArray(s.slots) && s.slots.every((x) => isObj(x) && typeof x.ex === 'string' && !!findEx(x.ex)))));
 }
 
-/** Restores a v5 backup or adds the sessions from a v4 one. Returns a message for the user; throws if unreadable. */
+/** Restores a backup. Returns a message for the user; throws if unreadable. */
 export function importText(text: string): string {
   let j: unknown;
   try { j = JSON.parse(text); } catch { throw new Error('That file is not a FORGE backup.'); }
-  if (isObj(j) && j.app === 'forge' && j.version === 5) {
-    if (!validData(j.data)) throw new Error('This backup is damaged, so nothing was changed.');
-    // Older or hand-edited backups may lack newer fields; defaults fill the gaps.
-    useForge.getState().replaceAll(j.data);
-    return 'Backup restored.';
-  }
-  const v4 = readV4(j, (id) => !!findEx(id));
-  if (!v4) throw new Error('That file is not a FORGE backup.');
-  const n = useForge.getState().importV4(v4);
-  const skipped = v4.skippedSets ? ` ${v4.skippedSets} sets of custom exercises could not be matched.` : '';
-  return `${n} v4 ${n === 1 ? 'session' : 'sessions'} added.${skipped}`;
+  if (!isObj(j) || j.app !== 'forge' || j.version !== 5) throw new Error('That file is not a FORGE backup.');
+  if (!validData(j.data)) throw new Error('This backup is damaged, so nothing was changed.');
+  // Older or hand-edited backups may lack newer fields; defaults fill the gaps.
+  useForge.getState().replaceAll(j.data);
+  return 'Backup restored.';
 }
